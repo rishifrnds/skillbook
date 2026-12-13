@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T04:00:00Z_
+_Last updated: 2026-12-13T19:55:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T04:00:00Z_
 - Lock held: yes
 
 ## Right now
-Draft Cursor answers recorded; waiting for the user to start the one-week test.
+Building: template and sample skills committed; starting REQ-F05 lint under the execution framework.
 
 ## Active step
 - Step ID: none (P1-006 done)

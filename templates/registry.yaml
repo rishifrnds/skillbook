@@ -1,0 +1,17 @@
+# Copy to registry/<skill-name>.yaml. Flat "key: value" lines only.
+owner: your-name
+backup_owner: colleague-name
+domain: writing
+# domain is one of: writing, code-review, scripting, data-analysis, it-admin, public-engineering
+reads_untrusted_input: no
+# yes if the skill reads logs, PR text, third-party code or web pages
+touches_private_data: none
+# none | internal   (customer is not allowed)
+outbound: none
+# none | files | network | mcp
+executes: no
+# no | scripts | shell
+verified_tool:
+verified_model:
+verified_date:
+# fill the three verified_ fields after the worked example passes its checks

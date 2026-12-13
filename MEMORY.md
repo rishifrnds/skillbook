@@ -65,6 +65,11 @@ No archives yet — first phase in progress.
   artifacts: (next commit) docs/CURSOR_QUESTIONS.md, docs/CURSOR_FEASIBILITY.md "Readiness", dashboard/index.html
   next: P1-007
 
+- [P1-007c] 2026-12-13T19:55:00Z  status: done
+  what: Skill template, registry template, 3 Lane A sample skills with synthetic inputs and pre-written checks
+  artifacts: (next commit) templates/, skills/, registry/
+  next: REQ-F05 (lint) under project_execution_prompt.md
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
