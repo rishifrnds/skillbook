@@ -472,8 +472,32 @@ SAMPLE_HIDDEN = [0x00, 0x1B, 0x7F, 0x9B, 0xAD, 0x061C, 0x180E, 0x200B, 0x200D, 0
                  0x202E, 0x2066, 0x2069, 0xFEFF, 0xE0041, 0xE0100, 0x3164, 0xFE0F, 0x034F, 0x115F]
 
 
+UCD_FIXTURE = os.path.join(HERE, "fixtures", "unicode", "DerivedCoreProperties-15.0.0-DICP.txt")
+
+
+def load_dicp(path=UCD_FIXTURE):
+    """Default_Ignorable_Code_Point from the committed Unicode 15.0.0 excerpt (independent of the tool)."""
+    cps, total = set(), None
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line.startswith("# Total code points:"):
+                total = int(line.split(":")[1])
+            if not line or line.startswith("#"):
+                continue
+            field, prop = [x.strip() for x in line.split("#")[0].split(";")]
+            assert prop == "Default_Ignorable_Code_Point", prop
+            a, _, b = field.partition("..")
+            cps.update(range(int(a, 16), int(b or a, 16) + 1))
+    assert total == len(cps), (total, len(cps))
+    return cps
+
+
+DICP = load_dicp()
+
+
 def oracle_hidden(cp):
-    if any(a <= cp <= b for a, b in DI_EXTRAS):
+    if cp in DICP:
         return True
     return unicodedata.category(chr(cp)) in ("Cc", "Cf", "Zl", "Zp")
 
@@ -483,6 +507,11 @@ def hidden_reported(findings):
 
 
 class TestHidden(Base):
+    def test_E_HIDDEN_ucd_fixture_is_sane(self):
+        self.assertEqual(len(DICP), 4174)  # "Total code points" line of the 15.0.0 file
+        for a, b in DI_EXTRAS:  # the typed list used for edge tests must agree with Unicode's data
+            self.assertTrue(set(range(a, b + 1)) <= DICP, hex(a))
+
     def _scan(self, text, rel="references/x.md"):
         files = good_files()
         files[rel] = text
@@ -530,8 +559,7 @@ class TestHidden(Base):
             pass
         runtime = {cp for cp in range(0x110000) if not 0xD800 <= cp <= 0xDFFF
                    and unicodedata.category(chr(cp)) in ("Cc", "Cf", "Zl", "Zp")}
-        for a, b in DI_EXTRAS:
-            runtime.update(range(a, b + 1))
+        runtime |= DICP  # from the committed Unicode data excerpt, not from the tool
         runtime -= {0x09, 0x0A, 0x0D}
         cps = [cp for cp in range(0x110000) if not 0xD800 <= cp <= 0xDFFF and cp not in (0x0A, 0x0D)]
         files = good_files()

@@ -17,7 +17,7 @@
 | R2-01 | 2 | critical | Exit codes only tested in-process; crash/unreadable untested | Subprocess exit asserts; runpy crash test; OSError test (contract 1) | ACCEPTED_AND_FIXED |
 | R2-02 | 2 | high | Strict key regex rejects registry keys with `_`; registry parse code unnamed; F-UNVERIFIED cardinality | Registry key regex with `_`; E-REGFIELD; per-key findings; exact pin | ACCEPTED_AND_FIXED |
 | R2-03 | 2 | high | F010 set vs oracle mismatched; Unicode version unpinned | Set = Cc∪Cf∪Zl∪Zp (Unicode 15.0.0) ∪ listed DI extras | ACCEPTED_AND_FIXED |
-| R2-04 | 2 | high | Oracle not independent | Runtime unicodedata categories as oracle + reviewed DI list; committed Unicode data excerpt pending user OK to download | ACCEPTED_PARTIAL — residual risk recorded |
+| R2-04 | 2 | high | Oracle not independent | Runtime unicodedata categories + Default_Ignorable_Code_Point parsed from committed Unicode 15.0.0 excerpt (tests/fixtures/unicode/, downloaded 2026-12-14 with user OK); oracle shown to fail when a range is removed | ACCEPTED_AND_FIXED |
 | R2-05 | 2 | high | Mutation design unworkable | Single emit seam; nested runner; kill = named AssertionError; second-level mutants | ACCEPTED_AND_FIXED |
 | R2-06 | 2 | high | Vacuous meta-tests; weak scoreboard | Literal EXPECTED_CODES; exact (level,code,path,line) list; JSON goldens | ACCEPTED_AND_FIXED |
 | R2-07 | 2 | high | Correlated constants; one trigger per code | Literal triggers per alternative; range edge tests; tests import only main/lint_repo | ACCEPTED_AND_FIXED |

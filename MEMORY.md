@@ -90,6 +90,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) .engineering/requirements/F05/evidence.json, execution.json, dashboard/index.html
   next: merge feat/F05-skill-lint; next requirement = catalog generator
 
+- [F05-007] 2026-12-14T08:40:00Z  status: done
+  what: R2-04 closed: Unicode 15.0.0 DerivedCoreProperties.txt downloaded (user OK; 1,053,943 bytes), Default_Ignorable excerpt + licence header committed (3,459 bytes, 4,174 code points); oracle now parses it; 179 tests OK; oracle fails when U+FFA0 range removed (checked)
+  artifacts: (this commit) tests/fixtures/unicode/DerivedCoreProperties-15.0.0-DICP.txt, tests/test_lint.py, .gitattributes, review-ledger.md
+  next: re-run sign-off; next requirement = catalog generator
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
