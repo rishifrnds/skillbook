@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillbook control room</title>
-<meta name="claude:search" content="Project control room for skillbook, an internal program for sharing AI agent skills to raise productivity and token efficiency. Shows every planned feature with implemented and verified state, open questions, roadmap, architecture and lifecycle diagrams, options to adopt instead of build, and internal launch work for comms, distribution, analytics, enablement and stakeholder buy-in. Each item has a button that queues a work request for Claude. Looks like a newspaper graphics page with tables, bar charts and flow diagrams.">
+<meta name="claude:search" content="Project control room for skillbook, an internal program for sharing AI agent skills through a Cursor team marketplace to raise productivity and token efficiency. Shows a Cursor feasibility checklist, every planned feature with implemented and verified state, open questions, roadmap, architecture and lifecycle diagrams, options to adopt instead of build, and internal launch work for comms, distribution, analytics, enablement and stakeholder buy-in. Each item has a button that queues a work request for Claude. Looks like a newspaper graphics page with tables, bar charts and flow diagrams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -70,12 +70,12 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <nav aria-label="Sections">
-  <a href="#top">Overview</a><a href="#roadmap">Roadmap</a><a href="#features">Features</a><a href="#review">Review loop</a><a href="#arch">Architecture</a><a href="#flow">Lifecycle</a><a href="#tree">Product tree</a><a href="#issues">Issues</a><a href="#gtm">Internal launch</a><a href="#market">Options</a><a href="#metrics">Targets</a><a href="#queue">Request queue</a>
+  <a href="#top">Overview</a><a href="#cursor">Cursor check</a><a href="#roadmap">Roadmap</a><a href="#features">Features</a><a href="#review">Review loop</a><a href="#arch">Architecture</a><a href="#flow">Lifecycle</a><a href="#tree">Product tree</a><a href="#issues">Issues</a><a href="#gtm">Internal launch</a><a href="#market">Options</a><a href="#metrics">Targets</a><a href="#queue">Request queue</a>
 </nav>
 <main>
 <section id="top">
-  <h1>The Synopsys pilot plan is reviewed; nothing is built yet</h1>
-  <p class="lede">skillbook is an internal Synopsys program: employees write, share and improve AI skills (plain <code>SKILL.md</code> in a company Git repo, checked and reviewed) so the whole company works faster and spends fewer tokens. Nothing is sold. The playbook has been through three critique-and-revise rounds. No feature is built yet, so nothing is verified and there are no code bugs. The open items are questions only Synopsys IT, security, legal, trade compliance and privacy can answer.</p>
+  <h1>Next: confirm Cursor's team marketplace works for us</h1>
+  <p class="lede">skillbook is an internal Synopsys program: employees share AI skills so the company works faster and spends fewer tokens per task. Scope is now Cursor Teams and Enterprise, whose team marketplace lets members publish and install skills. Cursor documents no ratings, reviews or usage counts, so a shared catalog fills that gap. Nothing is built yet; a 30-minute hands-on check in a real Cursor account comes first.</p>
   <div class="kpis" id="kpis"></div>
   <div class="hero">
     <div class="panel">
@@ -91,6 +91,28 @@ dialog::backdrop{background:#0008}
       <div id="docs"></div>
     </div>
   </div>
+</section>
+
+<section id="cursor">
+  <h2>Cursor check: ten things to confirm in a real account</h2>
+  <p class="note">From docs/CURSOR_FEASIBILITY.md. Desk research says members can publish and teammates can install; nothing documents ratings, reviews or install counts. Cursor's docs URLs redirected on 13 Dec 2026, so these must be tried hands-on.</p>
+  <div class="grid2">
+    <div class="panel"><h3>What Cursor gives us, per the sources</h3><div id="cursorCaps"></div></div>
+    <div class="panel"><h3>Hands-on checks</h3><div id="cursorChecks"></div></div>
+  </div>
+  <h3 style="margin-top:20px">How a skill would flow (mode A, recommended)</h3>
+  <div class="mm"><pre class="mermaid">
+flowchart LR
+  A[Member writes skill] --> PR[Pull request to marketplace repo]
+  PR --> R[Co-author review, PLAYBOOK 7a checklist]
+  R --> M[(GitHub repo, protected main)]
+  M --> CM[Cursor team marketplace import]
+  CM --> I[Teammates install in Cursor]
+  M --> CAT[Catalog page, one issue per skill]
+  CAT --> RV[Ratings and reviews as reactions and comments]
+  I --> RV
+  CAT --> S[Search before building a new skill]
+  </pre></div>
 </section>
 
 <section id="roadmap">
@@ -306,6 +328,8 @@ flowchart LR
 <script>
 {
 const SNAPSHOT='2026-12-13';
+const CAPS=[['Members publish to team marketplace','yes','Documented, default on'],['Admin can turn member publishing off','yes','Documented'],['Review before teammates see it','no','Not documented'],['Marketplace from our own GitHub repo','yes','Forum; GitHub only'],['Opt-in install by teammates','yes','Documented'],['Required install for a group','partial','Enterprise only'],['Ratings, reviews, install counts','no','Not documented'],['One marketplace across all Cursor teams','no','Feature request'],['Teams plan marketplaces','partial','1; Enterprise unlimited']];
+const CHECKS=[['C-01','Which Cursor plan do we have: Teams or Enterprise?'],['C-02','Admin: is there a Team Marketplace section in settings?'],['C-03','Admin: is "Allow Members to Publish" on?'],['C-04','Non-admin publishes a harmless test skill'],['C-05','A teammate installs it and it triggers'],['C-06','Edit and republish; teammate gets the update'],['C-07','Admin imports a GitHub repo as a marketplace'],['C-08','Any rating, review or install-count field?'],['C-09','Does the admin view show who published what?'],['C-10','Is Cursor approved for the data skills would touch?']];
 const FEATURES=[
 ['F01','preconditions.md: approved tool, token visibility, existing AI program, Git space','Preconditions','P0','planned','§9 P0 step 0'],
 ['F02','Repo layout: skills/, registry/, packs/, templates/, measurements/','Catalog','P0','planned','§5'],
@@ -342,6 +366,11 @@ const DOCS=[
 ['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done']
 ];
 const ISSUES=[
+['ISS-19','Cursor documents no ratings, reviews or install counts: the catalog has to provide them','High','CURSOR_FEASIBILITY'],
+['ISS-20','Member publishing to the Default marketplace has no review step, which conflicts with the playbook gate','High','ADR-004 mode A vs B'],
+['ISS-21','Cursor docs URLs redirected to another domain on 13 Dec 2026; details unconfirmed until tried','Medium','CURSOR_FEASIBILITY'],
+['ISS-22','No org-level marketplace: each Cursor team has its own','Medium','CURSOR_FEASIBILITY'],
+['ISS-23','A company-wide ratings page cannot be this personal-account artifact; it must live on the company Git host or a Synopsys-owned Claude org','High','ADR-004'],
 ['ISS-12','Which AI tools are approved at Synopsys is not confirmed; it decides install targets','High','PLAYBOOK §3'],
 ['ISS-13','Internal Git host and IdP not confirmed','High','PLAYBOOK §3'],
 ['ISS-14','No written rule yet for customer design data and customer-confidential content in skills','High','PLAYBOOK §3'],
@@ -411,7 +440,7 @@ const COMP=[
 ];
 const GO=[['Weekly users',0,30,'%'],['Pulse response',0,50,'%'],['Non-co-author PRs',0,3,''],['Skills passing token test',0,4,''],['Findings contained',0,100,'%']];
 const TGT=[['Phase 0 skills',0,3,''],['Phase 0 token passes',0,2,''],['Seed skills',0,20,''],['Starter pack size (max)',0,6,''],['Measured skills',0,6,'']];
-const DECS=[['ADR-001','Skills stay plain SKILL.md in Git; governance in a separate registry record','accepted'],['ADR-002','Dashboard is a claude.ai artifact with an owner-only request queue','accepted'],['ADR-003','Internal Synopsys productivity program; nothing is monetized','accepted'],['BLK-001','Name and business model (resolved by ADR-003)','resolved']];
+const DECS=[['ADR-001','Skills stay plain SKILL.md in Git; governance in a separate registry record','accepted'],['ADR-002','Dashboard is a claude.ai artifact with an owner-only request queue','accepted'],['ADR-003','Internal Synopsys productivity program; nothing is monetized','accepted'],['ADR-004','Cursor team marketplace for install; reviewed GitHub repo; catalog on company Git','proposed'],['BLK-002','Cursor hands-on check not done','open, escalates 15 Dec'],['BLK-001','Name and business model (resolved by ADR-003)','resolved']];
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -455,10 +484,13 @@ $('#goBars').innerHTML=GO.map(tbar).join('');$('#tgtBars').innerHTML=TGT.map(tba
 const REV=[['Round 1','Feasibility and completeness','v0.3 → v0.4',6,5,1,'Preconditions step, measurement protocol, stop/go from sources you control, pilot gate split'],['Round 2','Security, data, privacy, measurement','v0.4 → v0.5',8,3,1,'Instructions are code, capability rule, export control by never committing, anonymous pulse, paired sign test'],['Round 3','Goal fit and simplicity','v0.5 → v0.6',5,5,2,'One script, slim registry, Lane B engineering, Phase 1 token evidence, packs and token budget']];
 $('#revBars').innerHTML=REV.map(r=>bar(r[0],[[r[3],'var(--claret)'],[r[4],'var(--gold)'],[r[5],'var(--line)']],12,(r[3]+r[4]+r[5])+' found')).join('');
 $('#revList').innerHTML=REV.map(r=>`<div class="task"><span><b>${esc(r[0])}: ${esc(r[1])}</b> (${esc(r[2])})<small>${esc(r[6])}</small></span><span class="pill done">fixed</span></div>`).join('');
-$('#decs').innerHTML=DECS.map(d=>`<div class="task"><span><b>${esc(d[0])}</b> ${esc(d[1])}</span><span class="pill ${d[2].startsWith('open')?'block':d[2]==='resolved'?'':'done'}">${esc(d[2])}</span></div>`).join('');
+const capCls={yes:'done',no:'block',partial:'prog'};
+$('#cursorCaps').innerHTML=CAPS.map(c=>`<div class="task"><span>${esc(c[0])}<small>${esc(c[2])}</small></span><span class="pill ${capCls[c[1]]}">${esc(c[1])}</span></div>`).join('');
+$('#cursorChecks').innerHTML=CHECKS.map(c=>`<div class="task"><span>${esc(c[1])}<small>${esc(c[0])} · not run</small></span>${btn('check',c[0])}</div>`).join('');
+$('#decs').innerHTML=DECS.map(d=>`<div class="task"><span><b>${esc(d[0])}</b> ${esc(d[1])}</span><span class="pill ${d[2].startsWith('open')?'block':d[2]==='resolved'?'':d[2]==='proposed'?'prog':'done'}">${esc(d[2])}</span></div>`).join('');
 
 /* --- request queue --- */
-const lookup=(k,id)=>k==='feature'?FEATURES.find(f=>f[0]===id)?.[1]:k==='issue'?ISSUES.find(f=>f[0]===id)?.[1]:k==='launch'?gtmAll.find(f=>f[0]===id)?.[1]:id;
+const lookup=(k,id)=>k==='check'?CHECKS.find(f=>f[0]===id)?.[1]:k==='feature'?FEATURES.find(f=>f[0]===id)?.[1]:k==='issue'?ISSUES.find(f=>f[0]===id)?.[1]:k==='launch'?gtmAll.find(f=>f[0]===id)?.[1]:id;
 const prompt=(k,id,title,note)=>`skillbook dashboard request — ${k} ${id}: ${title}.${note?' Note: '+note:''} Follow CLAUDE.md and STATE_RULES.md; checkpoint when done and update the dashboard.`;
 let db=null,cur=null;
 const dlg=$('#dlg');

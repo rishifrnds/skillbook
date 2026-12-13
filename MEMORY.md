@@ -50,27 +50,30 @@ No archives yet — first phase in progress.
   artifacts: (next commit) dashboard/index.html, https://claude.ai/artifact/L7GQ8dyGSZgHDfTdbcvTns
   next: P1-006
 
+- [P1-006] 2026-12-13T17:30:00Z  status: done
+  what: User narrowed scope to Cursor Teams/Enterprise team marketplace; desk feasibility check written; ADR-004 proposed; BLK-002 raised
+  artifacts: (next commit) docs/CURSOR_FEASIBILITY.md, DECISIONS.md ADR-004, BLOCKERS.md
+  next: P1-007
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
 ## Pending Steps
-<!-- Ordered. Strip top and move to In-Flight when starting. Mirrors docs/PLAYBOOK.md v0.6 Phase 0. -->
+<!-- Ordered. Strip top and move to In-Flight when starting. -->
 
-1. [P1-006] User reads docs/PLAYBOOK.md v0.6 and signs off or asks for changes
-2. [P1-007] Draft preconditions.md and the emails for §3 rows 1–3 (user sends them; Claude never sends)
-3. [P1-008] templates/skill/ with scriptable tests/expected.md
-4. [P1-009] scripts/skillbook.py lint (+ tests with a planted bad skill)
-5. [P1-010] scripts/skillbook.py install <pack> with verify-first (+ tests)
-6. [P1-011] PR template with the §7a checklist; CODEOWNERS; tag v0.1
-7. [P1-012] measurements/pairs.csv schema and a script that applies the 7-of-8 sign test and price weighting
-8. [P1-013] 3 Lane A example skills with saved-prompt baselines (user picks the tasks)
+1. [P1-007] User + Cursor admin run the 10 hands-on checks (BLK-002); user picks mode A or B
+2. [P1-008] Accept or revise ADR-004 from the results; playbook v0.7 replaces install script/packs with the Cursor marketplace
+3. [P1-009] Marketplace repo layout for Cursor import (plugin manifest + skills/), with branch protection and the §7a PR checklist
+4. [P1-010] skillbook.py lint for the marketplace repo (+ tests with a planted bad skill)
+5. [P1-011] Catalog generator: CATALOG page from the repo, one issue/discussion per skill for ratings and reviews
+6. [P1-012] 3 Lane A example skills published through the chosen mode
 
 ## Current Phase
 Phase 1: Foundation + playbook Phase 0 kit (no-admin, local-first)
 
 Exit criteria (each must be a concrete verifiable check):
-- User sign-off on docs/PLAYBOOK.md v0.6 (message in session)
+- ADR-004 accepted after the hands-on check (message in session)
 - `python scripts/skillbook.py lint` exits 0 on the example skills and non-zero on a planted bad skill (test output in MEMORY)
-- `python scripts/skillbook.py install starter` copies the pack into a temp skills folder and `verify` detects a tampered file (test output)
+- A test skill published by a non-admin is installed by a teammate (hands-on check steps 4–5 recorded)
 - Sign-test script reproduces p ≈ 0.035 for 7 of 8 (test output)
 - Tag v0.1 exists

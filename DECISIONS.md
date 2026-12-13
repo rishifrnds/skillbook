@@ -41,3 +41,14 @@ and update the old ADR's Status to `superseded-by-ADR-MMM`.
   - Generic playbook for any firm — superseded; the research stays as background.
 - Consequences: Pricing, public launch, Product Hunt, npm publishing and public social posts are out of scope. Firm-specific constraints (approved AI tools, IdP, Git host, data classes, export control, customer design data) must be confirmed with Synopsys IT, security and legal before Phase 1. Supersedes the positioning parts of PLAYBOOK v0.2, not ADR-001.
 - Related: BLK-001 (resolved), P1-002, docs/PLAYBOOK.md
+
+## [ADR-004] Distribute skills through Cursor's team marketplace; keep the catalog on the company Git host
+- Date: 2026-12-13
+- Status: proposed — becomes accepted when the hands-on check in docs/CURSOR_FEASIBILITY.md passes
+- Context: The user narrowed scope to Cursor Teams/Enterprise, where members can publish skills to a team marketplace. Cursor documents no ratings, reviews, install counts or org-wide marketplace, and member publishing has no review step.
+- Decision: Cursor's team marketplace is the install path. Recommended mode A: the marketplace is an imported GitHub repo with branch protection, contributions by PR reviewed with PLAYBOOK §7a. Ratings, reviews and "check before you build" live in a catalog generated from that repo (one issue or discussion per skill), on the company Git host.
+- Alternatives considered:
+  - Mode B, open member publishing with after-the-fact review — faster; bad content visible until removed. User's call.
+  - Company catalog as a claude.ai artifact on the user's personal account — rejected: colleagues outside the owner's claude.ai org cannot write ratings, and internal skill details would sit on a personal external account.
+- Consequences: PLAYBOOK v0.6 install script, packs and hash checks are not needed for Cursor users. Only Cursor users are served. One marketplace per Cursor team; no org-level marketplace yet. The control-room artifact stays the project dashboard and holds no Synopsys skill content.
+- Related: ADR-003, docs/CURSOR_FEASIBILITY.md, BLK-002

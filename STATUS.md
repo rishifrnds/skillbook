@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-13T17:10:00Z_
+_Last updated: 2026-12-13T17:30:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,10 +8,10 @@ _Last updated: 2026-12-13T17:10:00Z_
 - Lock held: yes
 
 ## Right now
-Waiting for the user to review docs/PLAYBOOK.md v0.6.
+Waiting for the user to run the Cursor hands-on check (BLK-002).
 
 ## Active step
-- Step ID: none (P1-005 done)
+- Step ID: none (P1-006 done)
 - Sub-state: idle
 - Started: 2026-12-13T16:40:19Z
 
@@ -21,7 +21,7 @@ Waiting for the user to review docs/PLAYBOOK.md v0.6.
 - Time: 2026-12-13T16:46:00Z
 
 ## Next action (one step ahead)
-Get the user's sign-off or change list on docs/PLAYBOOK.md v0.6; stop when MEMORY.md logs P1-006 done.
+Collect the results of the 10 checks in docs/CURSOR_FEASIBILITY.md and the mode A or B choice; stop when ADR-004 is accepted or revised.
 
 ## If I crash right now, resume by:
 Run `git status`; if files are uncommitted, commit them as "chore: init project state system". The dashboard is already published (dashboard/README.md has the slug); do not republish it. Then read the dashboard request queue and start P1-002.
