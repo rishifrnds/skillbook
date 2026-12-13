@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-13T17:30:00Z_
+_Last updated: 2026-12-13T17:45:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-13T17:30:00Z_
 - Lock held: yes
 
 ## Right now
-Waiting for the user to run the Cursor hands-on check (BLK-002).
+Waiting for answers to docs/CURSOR_QUESTIONS.md from Synopsys Cursor admins (BLK-002).
 
 ## Active step
 - Step ID: none (P1-006 done)

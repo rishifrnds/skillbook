@@ -55,6 +55,11 @@ No archives yet — first phase in progress.
   artifacts: (next commit) docs/CURSOR_FEASIBILITY.md, DECISIONS.md ADR-004, BLOCKERS.md
   next: P1-007
 
+- [P1-007a] 2026-12-13T17:45:00Z  status: done
+  what: Question list for Synopsys Cursor admins (36 questions, groups A-G) with answer slots; user will ask internally
+  artifacts: (next commit) docs/CURSOR_QUESTIONS.md
+  next: P1-007
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
