@@ -1,0 +1,94 @@
+#!/bin/bash
+# State-system pre-commit hook.
+# Install: cp tooling/pre-commit <project>/.git/hooks/pre-commit && chmod +x <project>/.git/hooks/pre-commit
+# Bypass intentionally requires --no-verify (audit trail).
+
+set -e
+
+# Portable file mtime in epoch seconds (GNU stat or BSD stat)
+file_mtime() {
+    stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0
+}
+
+age_minutes() {
+    local mtime="$(file_mtime "$1")"
+    local now="$(date +%s)"
+    echo $(( (now - mtime) / 60 ))
+}
+
+MSG_FILE=$(git rev-parse --git-dir)/COMMIT_EDITMSG
+MSG=""
+if [ -f "$MSG_FILE" ]; then
+    MSG=$(cat "$MSG_FILE")
+fi
+
+# Only enforce on state-system commits
+if [[ ! "$MSG" =~ ^(wip|step|feat|fix|rotate): ]]; then
+    exit 0
+fi
+
+FAIL=0
+
+# STATUS.md must exist and be recent (<30 min)
+if [ ! -f STATUS.md ]; then
+    echo "[blocked] STATUS.md missing"
+    FAIL=1
+else
+    age=$(age_minutes STATUS.md)
+    if [ "$age" -gt 30 ]; then
+        echo "[blocked] STATUS.md not updated in >30 minutes (age: ${age}m)"
+        FAIL=1
+    fi
+fi
+
+# MEMORY.md must exist
+if [ ! -f MEMORY.md ]; then
+    echo "[blocked] MEMORY.md missing"
+    FAIL=1
+fi
+
+# Active blockers warning (non-blocking)
+if [ -f BLOCKERS.md ] && ! grep -q "^No active blockers" BLOCKERS.md; then
+    echo "[warn] Active blockers present — make sure this commit doesn't conflict"
+fi
+
+# Step commits must touch MEMORY.md or STATUS.md
+if [[ "$MSG" =~ ^(wip|step): ]]; then
+    if ! git diff --cached --name-only | grep -q "MEMORY.md\|STATUS.md"; then
+        echo "[blocked] step commit must include MEMORY.md or STATUS.md updates"
+        FAIL=1
+    fi
+fi
+
+# Rotation commits must touch archive/ and archive/INDEX.md
+if [[ "$MSG" =~ ^rotate: ]]; then
+    if ! git diff --cached --name-only | grep -q "^archive/"; then
+        echo "[blocked] rotate: commit must include archive/ additions"
+        FAIL=1
+    fi
+    if ! git diff --cached --name-only | grep -q "archive/INDEX.md"; then
+        echo "[blocked] rotate: commit must update archive/INDEX.md"
+        FAIL=1
+    fi
+fi
+
+# .session-lock MUST be in .gitignore and never staged
+if [ -f .session-lock ]; then
+    if ! grep -q "^\.session-lock$" .gitignore 2>/dev/null; then
+        echo "[blocked] .session-lock exists but is not in .gitignore — add '.session-lock' first"
+        FAIL=1
+    fi
+    if git diff --cached --name-only | grep -q "^\.session-lock$"; then
+        echo "[blocked] .session-lock is staged for commit — unstage it"
+        FAIL=1
+    fi
+fi
+
+if [ "$FAIL" -eq 1 ]; then
+    echo ""
+    echo "Commit blocked. Fix the checkpoint state or use --no-verify to override."
+    echo "Bypassing with --no-verify should be logged in MEMORY.md as a correction."
+    exit 1
+fi
+
+exit 0

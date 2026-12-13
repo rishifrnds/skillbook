@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skillbook control room</title>
+<meta name="claude:search" content="Project control room for skillbook, a vendor-neutral catalog of AI agent skills. Shows every planned feature with implemented and verified state, open issues, roadmap, architecture and lifecycle diagrams, competitor matrix and go-to-market work for social, distribution, analytics, marketing and sales. Each item has a button that queues a work request for Claude. Looks like a newspaper graphics page with tables, bar charts and flow diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff4f0,#271e1a);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#5e5552,#b9aaa4);--line:light-dark(#efc9bf,#3d302b);--teal:light-dark(#0d7680,#4fc1c9);--claret:light-dark(#990f3d,#ff7aa3);--gold:light-dark(#a35d00,#f2b04c);--chip:light-dark(#ffd2c6,#3a2b26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scroll-padding-top:72px}
+main{max-width:1240px;margin:0 auto;padding:0 16px 80px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.05;font-weight:800;margin:28px 0 10px;max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:56px 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+p.lede{font-size:18px;max-width:70ch;margin:0 0 18px}
+.note{color:var(--mute);font-size:14px;margin:4px 0 16px;max-width:75ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:18px;overflow-x:auto;padding:12px 16px;font-size:14px;font-weight:600}
+nav a{color:var(--ink);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--teal)}
+@media(max-width:900px){nav{position:static}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpi{border-top:4px solid var(--ink);padding:10px 0}
+.kpi b{display:block;font-size:40px;line-height:1;font-weight:800}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.bad{border-color:var(--claret)}.kpi.bad b{color:var(--claret)}.kpi.ok{border-color:var(--teal)}.kpi.ok b{color:var(--teal)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.bars .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.track{height:18px;background:var(--chip);border-radius:3px;display:flex;overflow:hidden}
+.track i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.pill.done{background:var(--teal);color:var(--card)}.pill.prog{background:var(--gold);color:var(--card)}.pill.block{background:var(--claret);color:var(--card)}
+.yes{color:var(--teal);font-weight:800}.no{color:var(--mute)}.part{color:var(--gold);font-weight:800}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 14px;border-radius:4px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.go{background:var(--teal);border-color:var(--teal);color:#fff}
+button.sm{min-height:36px;font-size:14px;padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 10px}
+textarea{width:100%;min-height:110px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.task{display:flex;justify-content:space-between;gap:10px;align-items:start;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.task:last-child{border-bottom:0}
+.task small{display:block;color:var(--mute)}
+.mm{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;text-align:center}
+.mm svg{max-width:100%;height:auto}
+pre.mermaid{margin:0;background:none}
+dialog{border:0;border-radius:8px;background:var(--card);color:var(--ink);width:min(640px,94vw);padding:22px}
+dialog::backdrop{background:#0008}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.queue td:first-child{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bars .row{grid-template-columns:6.5em minmax(0,1fr) 3.5em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav aria-label="Sections">
+  <a href="#top">Overview</a><a href="#roadmap">Roadmap</a><a href="#features">Features</a><a href="#arch">Architecture</a><a href="#flow">Lifecycle</a><a href="#tree">Product tree</a><a href="#issues">Issues</a><a href="#gtm">Go-to-market</a><a href="#market">Competitors</a><a href="#metrics">Targets</a><a href="#queue">Request queue</a>
+</nav>
+<main>
+<section id="top">
+  <h1>Research is done; the product is not built yet</h1>
+  <p class="lede">skillbook is a vendor-neutral catalog of AI skills: plain <code>SKILL.md</code> in your own Git, scanned and human-reviewed, installable into any agent. Eight research and planning deliverables are finished. None of the product features is implemented, so nothing is verified and there are no code bugs yet. The open items are research conflicts and one decision about the name and business model.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="hero">
+    <div class="panel">
+      <h3>Feature status by area</h3>
+      <div class="bars" id="areaBars"></div>
+      <div class="legend"><span><i style="background:var(--teal)"></i>Verified</span><span><i style="background:var(--gold)"></i>Implemented</span><span><i style="background:var(--claret)"></i>In progress</span><span><i style="background:var(--line)"></i>Planned</span></div>
+    </div>
+    <div class="panel">
+      <h3>Launch readiness by function</h3>
+      <div class="bars" id="gtmBars"></div>
+      <p class="note">Share of launch tasks done. All five functions start at zero.</p>
+      <h3 style="margin-top:14px">Finished deliverables</h3>
+      <div id="docs"></div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <h2>Roadmap: four weeks to the first stop/go test</h2>
+  <p class="note">Phase lengths come from the playbook §7. Start dates are proposed from today (13 Dec 2026) and move when BLK-001 is decided.</p>
+  <div class="mm"><pre class="mermaid">
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  section Build
+  P0 Personal prototype        :p0, 2026-12-14, 14d
+  P1 Pilot team MVP (4 wk)     :p1, after p0, 28d
+  Stop/go review               :milestone, m1, after p1, 0d
+  P1 Stretch to week 6         :p1b, after m1, 14d
+  P2 IT and security sign-off  :p2, after p1b, 35d
+  P3 Platform build            :p3, after p2, 70d
+  section Launch
+  Name, pricing, positioning   :crit, l0, 2026-12-14, 5d
+  Public OSS repo and CLI      :l1, after p0, 14d
+  Landing page and videos      :l2, after l1, 21d
+  Show HN and Product Hunt     :milestone, l3, after l2, 0d
+  Design partners (10 firms)   :l4, after l0, 60d
+  </pre></div>
+</section>
+
+<section id="features">
+  <h2>Every feature, and what is built and proven</h2>
+  <p class="note">Implemented means committed code. Verified means a test or captured run proves it. Press a row's button to queue it for Claude.</p>
+  <div class="filters">
+    <label>Area <select id="fArea"><option value="">All</option></select></label>
+    <label>Phase <select id="fPhase"><option value="">All</option></select></label>
+    <label>Status <select id="fStatus"><option value="">All</option><option>planned</option><option>in progress</option><option>implemented</option><option>verified</option></select></label>
+    <input id="fText" type="search" placeholder="Search features" aria-label="Search features">
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Feature</th><th>Area</th><th>Phase</th><th>Status</th><th>Spec</th><th></th></tr></thead><tbody id="featRows"></tbody></table></div>
+  <p class="note" id="featCount"></p>
+</section>
+
+<section id="arch">
+  <h2>Architecture: Git is the source of truth, the hub owns trust</h2>
+  <p class="note">Reference design from the playbook §4. Teal blocks are in Phase 0–1 scope; the rest arrive in Phase 3.</p>
+  <div class="mm"><pre class="mermaid">
+flowchart LR
+  IdP[Corporate IdP<br/>OIDC / SAML, SCIM]:::p3
+  A[Author: PR or upload]:::p1 --> SUB[Submission API]:::p3
+  A --> GIT[(Git repo<br/>protected main, CODEOWNERS)]:::p1
+  SUB --> GIT
+  GIT --> GATE[Scan gate<br/>fail closed + advisory]:::p1
+  GATE --> REV[Human review<br/>domain + security, hash-bound]:::p1
+  REV --> APP[Publisher approval]:::p1
+  APP --> ART[(Signed artifact<br/>content-addressed)]:::p3
+  ART --> REG[(Registry<br/>versions, owners, visibility)]:::p3
+  APP --> IDX[.well-known index.json]:::p1
+  REG --> IDX
+  REG --> PORTAL[Portal: search, rate]:::p3
+  IDX --> CLI[CLI: verify hash, install]:::p1
+  REG --> MCP[MCP server]:::p3
+  CLI --> IDE[Agent folders<br/>.claude/skills, .agents/skills]:::p1
+  PORTAL --> FB[Ratings, issues, edits]:::p3
+  FB --> A
+  REG --> AUD[(Audit + analytics)]:::p3
+  IdP --> PORTAL
+  IdP --> CLI
+  classDef p1 fill:#0d7680,stroke:#0d7680,color:#fff
+  classDef p3 fill:#fff4f0,stroke:#990f3d,color:#1a1817
+  </pre></div>
+</section>
+
+<section id="flow">
+  <h2>Skill lifecycle: nothing reaches a colleague without two people</h2>
+  <div class="grid2">
+    <div class="mm"><pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> draft
+  draft --> submitted
+  submitted --> scanned
+  scanned --> draft: required check fails
+  scanned --> in_review
+  in_review --> draft: changes requested
+  in_review --> approved: domain + security OK
+  approved --> published: publisher signs hash
+  published --> deprecated
+  published --> quarantined
+  quarantined --> revoked
+  published --> submitted: new version
+    </pre></div>
+    <div class="mm"><pre class="mermaid">
+flowchart TD
+  S[Submitted skill] --> L{Structure lint}
+  L -- fail --> X[Blocked, author told why]
+  L --> SE{Secrets and PII}
+  SE -- fail --> X
+  SE --> D{Dangerous commands, binaries}
+  D -- fail --> X
+  D --> PI{Prompt injection, hidden Unicode}
+  PI -- fail --> X
+  PI --> T{Declared tools match content}
+  T -- fail --> X
+  T --> LIC{Licence and IP}
+  LIC -- fail --> X
+  LIC --> ADV[Advisory: duplicates, risk score, evals, drift]
+  ADV --> H[Human review]
+    </pre></div>
+  </div>
+</section>
+
+<section id="tree">
+  <h2>Product tree: what exists today</h2>
+  <p class="note">Everything under Research and State is on disk. Everything under Product is still to build.</p>
+  <div class="mm"><pre class="mermaid">
+mindmap
+  root((skillbook))
+    Research done
+      PLAYBOOK v0.2
+      Own findings
+      Scrapy findings + 40 evidence items
+      Competitors CSV, 34 options
+      Landing page copy
+      3 video scripts
+    State done
+      CLAUDE.md
+      MEMORY / STATUS / DECISIONS / BLOCKERS
+      Pre-commit hook
+      This dashboard
+    Product to build
+      skills/ seed content
+      tools/gate
+      catalog generator
+      index.json
+      CLI
+      CI workflow
+      Portal + registry
+      MCP server
+    Launch to do
+      Social
+      Distribution
+      Analytics
+      Marketing
+      Sales
+  </pre></div>
+</section>
+
+<section id="issues">
+  <h2>Open issues: no code bugs yet, eleven research and decision gaps</h2>
+  <p class="note">There is no code, so the bug count is zero. These are defects and unknowns in the research that the product and pitch depend on.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Issue</th><th>Severity</th><th>Where</th><th></th></tr></thead><tbody id="issRows"></tbody></table></div>
+</section>
+
+<section id="gtm">
+  <h2>Go-to-market: launch work by function</h2>
+  <p class="note">Nothing here is started. Items that post, publish, email or spend money will be drafted by Claude and wait for your OK before anything goes out.</p>
+  <div class="grid5" id="gtmCols"></div>
+  <h3 style="margin-top:28px">Acquisition funnel to instrument</h3>
+  <div class="mm"><pre class="mermaid">
+flowchart LR
+  V[Site visit] --> G[GitHub star or docs read]
+  G --> I[First skill installed]
+  I --> W[Weekly active installer]
+  W --> P[Team pilot, 10-30 people]
+  P --> C[Stop/go passed]
+  C --> PD[Paid or self-host deal]
+  </pre></div>
+</section>
+
+<section id="market">
+  <h2>Competitors: nobody is neutral, governed and feedback-rich at once</h2>
+  <p class="note">From research/scrapy/COMPETITORS.csv. Vendor claims, not tested hands-on. Y yes · P partial · – no · ? unknown.</p>
+  <div class="scroll"><table><thead><tr><th>Option</th><th>Vendor-neutral</th><th>Self-host</th><th>SSO</th><th>Approval gate</th><th>Ratings</th><th>Versioning</th></tr></thead><tbody id="compRows"></tbody></table></div>
+</section>
+
+<section id="metrics">
+  <h2>Targets the pilot has to hit</h2>
+  <p class="note">From the playbook §1 Phase 1 stop/go and §9. Current values are zero because no pilot has run.</p>
+  <div class="grid2">
+    <div class="panel"><h3>Pilot stop/go (end of week 4)</h3><div class="bars" id="goBars"></div></div>
+    <div class="panel"><h3>Pilot targets (week 6)</h3><div class="bars" id="tgtBars"></div></div>
+  </div>
+</section>
+
+<section id="queue">
+  <h2>Request queue</h2>
+  <p class="note">Buttons on this page add requests here. Claude reads this queue at the start of each session, or when you say "process the dashboard queue". Requests do not wake Claude by themselves.</p>
+  <div class="panel">
+    <label for="askText"><h3>Ask for anything</h3></label>
+    <textarea id="askText" placeholder="e.g. Draft the Show HN post around the ToxicSkills numbers"></textarea>
+    <div class="acts"><button class="go" id="askBtn">Queue this request</button><button id="askCopy">Copy as prompt</button></div>
+  </div>
+  <p class="note" id="qState">Connecting to the queue…</p>
+  <div class="scroll"><table class="stack queue"><thead><tr><th>When</th><th>Item</th><th>Request</th><th>Status</th><th></th></tr></thead><tbody id="qRows"></tbody></table></div>
+  <h3 style="margin-top:28px">Decisions and blockers</h3>
+  <div id="decs"></div>
+</section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h3 id="dlgTitle"></h3>
+  <p class="note" id="dlgSub"></p>
+  <label for="dlgNote">Anything to add for Claude (optional)</label>
+  <textarea id="dlgNote"></textarea>
+  <div class="acts"><button class="go" id="dlgQueue">Queue for Claude</button><button id="dlgCopy">Copy as prompt</button><button id="dlgClose">Cancel</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js" integrity="sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I" crossorigin="anonymous"></script>
+<script>
+{
+const SNAPSHOT='2026-12-13';
+const FEATURES=[
+['F01','Seed skills: 5 plain SKILL.md from real work, no confidential data','Content','P0','planned','§7 P0'],
+['F02','Seed catalog to 20 useful skills before inviting a team','Content','P1','planned','§7 P1'],
+['F03','Registry metadata outside payload (skill.meta.yaml: owner, visibility, class, tools)','Governance','P0','planned','§4, ADR-001'],
+['F04','Structure lint: frontmatter, size, no binaries','Gate','P0','planned','§5 gate'],
+['F05','Secrets, credentials, PII, internal hostname scan','Gate','P0','planned','§5 gate'],
+['F06','Prompt-injection, hidden Unicode/ANSI scan over all bytes','Gate','P0','planned','§5a'],
+['F07','Dangerous commands, scripts, network calls, unpinned deps','Gate','P1','planned','§5a'],
+['F08','Allowed-tools diff vs previous version (least privilege)','Gate','P1','planned','§5 gate'],
+['F09','SARIF output, fail closed, override with written reason','Gate','P1','planned','§5a'],
+['F10','.well-known/agent-skills/index.json generator','Delivery','P0','planned','§4'],
+['F11','Static HTML catalog generated from the repo','Catalog','P0','planned','§7 P0'],
+['F12','Install via npx skills add into .claude/.agents folders','Delivery','P0','planned','§11'],
+['F13','PR flow: template, CONTRIBUTING, CODEOWNERS, two-person rule','Governance','P1','planned','§7 P1'],
+['F14','CI runs the gate on every PR','Gate','P1','planned','§7 P1'],
+['F15','Feedback via issues and reactions; outside-contributor count','Community','P1','planned','§7 P1'],
+['F16','Claude Code marketplace.json and per-tool manifests from one source','Delivery','P1','planned','§4'],
+['F17','Own CLI: verify SHA-256, atomic install, update, warn on quarantine','Delivery','P3','planned','§4'],
+['F18','OIDC SSO for portal and CLI (device code / PKCE)','Identity','P3','planned','§4'],
+['F19','RBAC from IdP groups; visibility levels; authorize after retrieval','Identity','P3','planned','§4, §6'],
+['F20','Review queue: domain + security reviewers, approval bound to hash','Governance','P3','planned','§5'],
+['F21','SemVer + SHA-256 versions, immutable, diff, rollback','Governance','P3','planned','§4'],
+['F22','Deprecate, quarantine, revoke as new records','Governance','P3','planned','§5'],
+['F23','Install modes: Available, Default-on, Required','Delivery','P3','planned','§4'],
+['F24','Portal: search (FTS then semantic), skill page, publish wizard','Catalog','P3','planned','§4'],
+['F25','Ratings (installers only, Bayesian), reviews, suggest an edit','Community','P3','planned','§8'],
+['F26','Analytics: installs, weekly active installers, zero-result searches','Analytics','P3','planned','§4, §9'],
+['F27','Append-only audit log with export','Governance','P3','planned','§4'],
+['F28','MCP server so agents can search and load skills','Delivery','P3','planned','§4'],
+['F29','Starter packs (bundles) per role','Catalog','P4','planned','§7 P4'],
+['F30','Author recognition: profiles, skill of the month','Community','P4','planned','§8a'],
+['F31','Importer for retired custom GPTs and Copilot Extensions','Platform','Later','planned','§3c'],
+['F32','Sigstore/cosign signing and provenance','Platform','Later','planned','§4'],
+['F33','SCIM provisioning','Identity','Later','planned','§4'],
+['F34','Per-skill eval harness (with vs without), drift check','Gate','Later','planned','§5']
+];
+const DOCS=[
+['Own web research','done'],['Scrapy research, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['PLAYBOOK v0.2 spec','done'],['Landing page copy','done'],['Three video scripts (not rendered)','done'],['State system and CLAUDE.md','done'],['This dashboard','done']
+];
+const ISSUES=[
+['ISS-01','Name and business model undecided: "Skill Hub" (research) vs "skillbook" (repo); free playbook vs paid product','High','BLOCKERS BLK-001'],
+['ISS-02','Can Claude org members publish? Own research says no, Scrapy says "Requires review" mode allows submission','Medium','PLAYBOOK §3b'],
+['ISS-03','Snyk figures: own-findings repeats "1,467 malicious payloads", which the playbook says not to cite','Medium','own-findings §8'],
+['ISS-04','Pilot exit criteria conflict: 15 vs 20 skills, 60% installed vs 30% weekly','Medium','PLAYBOOK §7, §9'],
+['ISS-05','own-findings §8 says scrapy-findings does not exist; it now does (stale text)','Low','own-findings §8'],
+['ISS-06','AgenticResourceRegistry SSO/SCIM claim unverified (scrape truncated)','Low','§11a'],
+['ISS-07','Tessl pricing and self-host unknown: the closest competitor','High','§3, §11a'],
+['ISS-08','No market sizing and no public case study of an internal SKILL.md program','High','§11a, scrapy §8'],
+['ISS-09','SkillsMP features unknown (403 on scrape)','Low','§11a'],
+['ISS-10','Videos are scripts only; nothing rendered','Medium','VIDEOS.md'],
+['ISS-11','No vendor feature was tried hands-on; all are vendor claims','Medium','§11a']
+];
+const GTM={
+Social:[
+['L-S1','Claim handles: X, LinkedIn page, GitHub org, Bluesky'],
+['L-S2','Launch thread on the security wedge: 36.82% of 3,984 public skills had a flaw'],
+['L-S3','Weekly build-in-public post from MEMORY.md progress'],
+['L-S4','Show HN post with the live catalog demo'],
+['L-S5','Posts for r/ClaudeAI and r/cursor that follow each sub\'s rules'],
+['L-S6','LinkedIn carousel: moving off retired custom GPTs']],
+Distribution:[
+['L-D1','Public GitHub repo: README, licence, quick start'],
+['L-D2','Publish the CLI to npm'],
+['L-D3','Serve a .well-known index so npx skills add works from our URL'],
+['L-D4','Claude Code plugin marketplace.json in the repo'],
+['L-D5','Submit to awesome lists for agent skills and MCP'],
+['L-D6','Product Hunt launch page'],
+['L-D7','MCP registry entry once the MCP server exists']],
+Analytics:[
+['L-A1','Pick the north star: weekly active installers'],
+['L-A2','Privacy-friendly site analytics on the landing page'],
+['L-A3','Opt-in CLI install ping, no prompt or content logging'],
+['L-A4','Funnel events: visit, star, install, pilot, paid'],
+['L-A5','Zero-result search log feeding a wanted-skills board'],
+['L-A6','Pilot metrics sheet from playbook §9']],
+Marketing:[
+['L-M1','Build the landing page from LANDING_PAGE.md'],
+['L-M2','Render the three HyperFrames videos'],
+['L-M3','Article: why skill scanners alone fail (Trail of Bits, Snyk, Koi)'],
+['L-M4','Migration guide from retired custom GPTs to plain skills'],
+['L-M5','Comparison pages: vs Tessl, JFrog, Cloudsmith, vendor catalogs'],
+['L-M6','Lead magnet: the IT/security sign-off package templates'],
+['L-M7','Docs plus llms.txt for AI search visibility']],
+Sales:[
+['L-X1','ICP and the four buyer archetypes from the research'],
+['L-X2','Pricing and packaging (blocked by BLK-001)'],
+['L-X3','List of 10 design-partner firms'],
+['L-X4','Pilot offer: 4-week MVP with stop/go criteria'],
+['L-X5','Security questionnaire pack (SIG, CSA AI-CAIQ)'],
+['L-X6','Demo script and sandbox catalog'],
+['L-X7','Outbound sequence for AI-enablement and platform leads'],
+['L-X8','Champion kit: office hours, starter packs, recognition']]
+};
+const COMP=[
+['skillbook (target)','Y','Y','P','Y','Y','Y'],
+['Claude org skills','–','–','?','Y','?','Y'],
+['Cursor Team Marketplace','–','–','Y','P','–','?'],
+['M365 Agent Store','–','–','Y','Y','P','?'],
+['Glean Agent Library','–','P','Y','Y','?','P'],
+['Tessl Registry','Y','?','?','Y','P','Y'],
+['JFrog Skills Registry','Y','Y','Y','P','?','Y'],
+['Cloudsmith AI Skills','Y','?','Y','Y','?','Y'],
+['iflytek/SkillHub (OSS)','Y','Y','P','Y','?','Y'],
+['AgenticResourceRegistry (OSS)','Y','Y','?','Y','?','Y'],
+['skills.sh','Y','P','–','–','P','P'],
+['Backstage','Y','Y','Y','P','–','P']
+];
+const GO=[['Weekly installers',0,30,'%'],['Outside contributors',0,3,''],['Seed skills',0,20,''],['Security incidents',0,0,'']];
+const TGT=[['Installed 1+',0,60,'%'],['Weekly active',0,40,'%'],['Approved skills',0,20,''],['Authors',0,5,''],['Avg rating',0,4,''],['Hours saved/mo',0,2,'']];
+const DECS=[['ADR-001','Skills stay plain SKILL.md in Git; governance in a separate registry record','accepted'],['ADR-002','Dashboard is a claude.ai artifact with a db request queue','accepted'],['BLK-001','Name and business model not decided; blocks marketing and sales','open, escalates 15 Dec']];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stCls={verified:'done',implemented:'prog','in progress':'block',planned:''};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const gtmAll=Object.values(GTM).flat();
+
+$('#kpis').innerHTML=[
+['bad',FEATURES.filter(f=>f[4]!=='planned').length+' / '+FEATURES.length,'features implemented'],
+['bad',FEATURES.filter(f=>f[4]==='verified').length,'features verified'],
+['ok',DOCS.length,'research and planning deliverables done'],
+['',0,'code bugs (no code yet)'],
+['bad',ISSUES.length,'open research and decision issues'],
+['bad','0 / '+gtmAll.length,'launch tasks done']
+].map(k=>`<div class="kpi ${k[0]}"><b>${esc(k[1])}</b><span>${esc(k[2])}</span></div>`).join('');
+
+const bar=(label,parts,total,right)=>`<div class="row"><span>${esc(label)}</span><div class="track">${parts.map(p=>`<i style="width:${total?p[0]/total*100:0}%;background:${p[1]}"></i>`).join('')}</div><span>${esc(right)}</span></div>`;
+const areas=[...new Set(FEATURES.map(f=>f[2]))];
+$('#areaBars').innerHTML=areas.map(a=>{const fs=FEATURES.filter(f=>f[2]===a),c=s=>fs.filter(f=>f[4]===s).length;return bar(a,[[c('verified'),'var(--teal)'],[c('implemented'),'var(--gold)'],[c('in progress'),'var(--claret)'],[c('planned'),'var(--line)']],fs.length,(c('verified')+c('implemented'))+' of '+fs.length)}).join('');
+$('#gtmBars').innerHTML=Object.entries(GTM).map(([k,v])=>bar(k,[[0,'var(--teal)']],v.length,'0 of '+v.length)).join('');
+$('#docs').innerHTML=DOCS.map(d=>`<div class="task"><span>${esc(d[0])}</span><span class="pill done">${esc(d[1])}</span></div>`).join('');
+
+const fill=(id,vals)=>{$(id).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''))};
+fill('#fArea',areas);fill('#fPhase',[...new Set(FEATURES.map(f=>f[3]))]);
+const btn=(kind,id)=>`<button class="sm" data-k="${kind}" data-id="${esc(id)}">Work on this</button>`;
+function drawFeatures(){
+  const a=$('#fArea').value,p=$('#fPhase').value,s=$('#fStatus').value,q=$('#fText').value.toLowerCase();
+  const rows=FEATURES.filter(f=>(!a||f[2]===a)&&(!p||f[3]===p)&&(!s||f[4]===s)&&(!q||f.join(' ').toLowerCase().includes(q)));
+  $('#featRows').innerHTML=rows.map(f=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td>${esc(f[3])}</td><td><span class="pill ${stCls[f[4]]}">${esc(f[4])}</span></td><td>${esc(f[5])}</td><td>${btn('feature',f[0])}</td></tr>`).join('');
+  $('#featCount').textContent=`Showing ${rows.length} of ${FEATURES.length}. Snapshot ${SNAPSHOT}.`;
+}
+['#fArea','#fPhase','#fStatus','#fText'].forEach(s=>$(s).addEventListener('input',drawFeatures));drawFeatures();
+
+const sev={High:'block',Medium:'prog',Low:''};
+$('#issRows').innerHTML=ISSUES.map(i=>`<tr><td>${esc(i[0])}</td><td>${esc(i[1])}</td><td><span class="pill ${sev[i[2]]}">${esc(i[2])}</span></td><td>${esc(i[3])}</td><td>${btn('issue',i[0])}</td></tr>`).join('');
+$('#gtmCols').innerHTML=Object.entries(GTM).map(([k,v])=>`<div class="panel"><h3>${esc(k)}</h3>${v.map(t=>`<div class="task"><span>${esc(t[1])}<small>${esc(t[0])} · to do</small></span>${btn('launch',t[0])}</div>`).join('')}</div>`).join('');
+const mark=v=>v==='Y'?'<span class="yes">Y</span>':v==='P'?'<span class="part">P</span>':`<span class="no">${esc(v)}</span>`;
+$('#compRows').innerHTML=COMP.map(r=>`<tr><td>${r[0].includes('target')?'<b>'+esc(r[0])+'</b>':esc(r[0])}</td>${r.slice(1).map(v=>`<td>${mark(v)}</td>`).join('')}</tr>`).join('');
+const tbar=r=>bar(r[0],[[r[1],'var(--teal)']],r[2]||1,r[1]+r[3]+' / '+(r[2]===0?'0 (must stay)':r[2]+r[3]));
+$('#goBars').innerHTML=GO.map(tbar).join('');$('#tgtBars').innerHTML=TGT.map(tbar).join('');
+$('#decs').innerHTML=DECS.map(d=>`<div class="task"><span><b>${esc(d[0])}</b> ${esc(d[1])}</span><span class="pill ${d[2].startsWith('open')?'block':'done'}">${esc(d[2])}</span></div>`).join('');
+
+/* --- request queue --- */
+const lookup=(k,id)=>k==='feature'?FEATURES.find(f=>f[0]===id)?.[1]:k==='issue'?ISSUES.find(f=>f[0]===id)?.[1]:k==='launch'?gtmAll.find(f=>f[0]===id)?.[1]:id;
+const prompt=(k,id,title,note)=>`skillbook dashboard request — ${k} ${id}: ${title}.${note?' Note: '+note:''} Follow CLAUDE.md and STATE_RULES.md; checkpoint when done and update the dashboard.`;
+let db=null,cur=null;
+const dlg=$('#dlg');
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+  cur={k:b.dataset.k,id:b.dataset.id,title:lookup(b.dataset.k,b.dataset.id)};
+  $('#dlgTitle').textContent=cur.id+' · '+cur.title;$('#dlgSub').textContent='Adds a '+cur.k+' request to the queue below.';$('#dlgNote').value='';
+  dlg.showModal?dlg.showModal():dlg.setAttribute('open','')});
+$('#dlgClose').addEventListener('click',()=>dlg.close());
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Prompt copied')}catch{toast('Copy was blocked; select the text instead')}}
+async function queue(k,id,title,note){
+  if(!db){toast('Queue is not available here. Use Copy as prompt.');return false}
+  const rid=new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(16).slice(2,6);
+  try{await db.doc('requests/'+rid).set({kind:k,item:id,title:String(title||'').slice(0,300),note:String(note||'').slice(0,2000),prompt:prompt(k,id,title,note).slice(0,2600),status:'queued',reply:'',at:new Date().toISOString()});toast('Queued for Claude');return true}
+  catch(err){toast('Could not queue: '+(err&&err.message||'refused'));return false}}
+$('#dlgQueue').addEventListener('click',async()=>{if(await queue(cur.k,cur.id,cur.title,$('#dlgNote').value.trim()))dlg.close()});
+$('#dlgCopy').addEventListener('click',()=>copy(prompt(cur.k,cur.id,cur.title,$('#dlgNote').value.trim())));
+$('#askBtn').addEventListener('click',async()=>{const t=$('#askText').value.trim();if(!t){toast('Write a request first');return}if(await queue('ask','ASK',t,''))$('#askText').value=''});
+$('#askCopy').addEventListener('click',()=>{const t=$('#askText').value.trim();if(t)copy(prompt('ask','ASK',t,''))});
+const qs={queued:'',working:'prog',done:'done',blocked:'block'};
+function drawQueue(list){
+  $('#qState').textContent=list.length?`${list.filter(r=>r.status==='queued').length} waiting · ${list.length} total`:'No requests yet. Press any Work on this button.';
+  $('#qRows').innerHTML=list.map(r=>`<tr><td>${esc((r.at||'').slice(0,16).replace('T',' '))}</td><td>${esc(r.item)}</td><td>${esc(r.title)}${r.note?'<br><small>'+esc(r.note)+'</small>':''}${r.reply?'<br><small>Claude: '+esc(r.reply)+'</small>':''}</td><td><span class="pill ${qs[r.status]??''}">${esc(r.status)}</span></td><td>${r.status==='queued'?`<button class="sm" data-cancel="${esc(r.id)}">Withdraw</button>`:''}</td></tr>`).join('');
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-cancel]');if(!b||!db)return;try{await db.doc('requests/'+b.dataset.cancel).delete();toast('Withdrawn')}catch{toast('Could not withdraw')}});
+const use=window.claude&&window.claude.use?window.claude.use('db'):Promise.resolve(null);
+const tmo=setTimeout(()=>{if(!db)$('#qState').textContent='Queue unavailable in this view. Copy as prompt still works.'},10000);
+use.then(d=>{db=d;if(!d){clearTimeout(tmo);$('#qState').textContent='Queue unavailable in this view (sign in on claude.ai). Copy as prompt still works.';return}
+  db.collection('requests').orderBy('at','desc').limit(200).onSnapshot(s=>{clearTimeout(tmo);drawQueue(s.docs.map(x=>({id:x.id,...x.data()})))},err=>{clearTimeout(tmo);$('#qState').textContent='Queue error: '+(err&&err.message||'unknown')})
+}).catch(()=>{clearTimeout(tmo);$('#qState').textContent='Queue unavailable. Copy as prompt still works.'});
+
+/* --- diagrams --- */
+const dark=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+if(window.mermaid){
+  mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:'Libre Franklin, system-ui, sans-serif',
+    themeVariables:dark?{background:'#271e1a',primaryColor:'#3a2b26',primaryTextColor:'#f6ece8',primaryBorderColor:'#4fc1c9',lineColor:'#b9aaa4',secondaryColor:'#2f2420',tertiaryColor:'#271e1a',textColor:'#f6ece8',critBkgColor:'#ff7aa3',taskBkgColor:'#4fc1c9',taskTextColor:'#1c1512',sectionBkgColor:'#2f2420',altSectionBkgColor:'#271e1a',gridColor:'#3d302b',todayLineColor:'#ff7aa3'}
+    :{background:'#fff4f0',primaryColor:'#ffd2c6',primaryTextColor:'#1a1817',primaryBorderColor:'#0d7680',lineColor:'#5e5552',secondaryColor:'#ffe3dc',tertiaryColor:'#fff4f0',textColor:'#1a1817',critBkgColor:'#990f3d',taskBkgColor:'#0d7680',taskTextColor:'#ffffff',sectionBkgColor:'#ffe3dc',altSectionBkgColor:'#fff4f0',gridColor:'#efc9bf',todayLineColor:'#990f3d'}});
+  mermaid.run({nodes:document.querySelectorAll('pre.mermaid')}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
