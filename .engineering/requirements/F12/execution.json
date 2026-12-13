@@ -1,0 +1,14 @@
+{
+  "requirement_id": "F12",
+  "title": "skillbook.py catalog: CATALOG.md with per-skill feedback links",
+  "spec_revision": 1,
+  "starting_git_revision": "c53df1f",
+  "branch": "feat/F12-catalog",
+  "risk_tier": "medium",
+  "verification_profiles": ["A-deterministic", "adversarial-inputs"],
+  "current_phase": "PHASE 7 critique round 1",
+  "completed_phases": ["1 reconciliation", "2 selection", "3 manifest", "4 specification", "5 reuse", "6 plan v0"],
+  "scope_note": "verify/list-foreign removed from F12: install script replaced by Cursor marketplace (ADR-004)",
+  "signoff_status": "not started",
+  "next_action": "Apply round 1 findings"
+}

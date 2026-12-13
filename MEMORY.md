@@ -95,6 +95,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) tests/fixtures/unicode/DerivedCoreProperties-15.0.0-DICP.txt, tests/test_lint.py, .gitattributes, review-ledger.md
   next: re-run sign-off; next requirement = catalog generator
 
+- [F12-001] 2026-12-14T09:00:00Z  status: done
+  what: REQ-F12 catalog: spec rev 1, manifest, plan v0; scope narrowed (verify/list-foreign dropped per ADR-004)
+  artifacts: (this commit) .engineering/requirements/F12/
+  next: F12-002 critique rounds
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
