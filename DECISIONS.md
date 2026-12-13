@@ -30,3 +30,14 @@ and update the old ADR's Status to `superseded-by-ADR-MMM`.
   - Data-type dashboard driven by datasets — rejected: status is hand-curated project state, not queried data, and it needs diagrams.
 - Consequences: Clicks do not wake Claude; the queue is processed when a session starts or when the user says "process the dashboard queue". The embedded snapshot must be updated on every checkpoint that changes status.
 - Related: P1-001, CLAUDE.md "Dashboard"
+
+## [ADR-003] skillbook is an internal Synopsys productivity program, not a product
+- Date: 2026-12-13
+- Status: accepted (user decision, this session)
+- Context: BLK-001 asked whether skillbook is open source, paid, or both. The user narrowed the goal: Synopsys employees build and share skills internally so everyone can learn, reuse, raise productivity and cut token spend. Nothing is monetized.
+- Decision: Scope is one firm (Synopsys), internal only. Success is measured in adoption, hours saved, reuse and tokens per task, not revenue. "Sales" and "marketing" become internal stakeholder buy-in and enablement.
+- Alternatives considered:
+  - Vendor-neutral commercial product — rejected by the user.
+  - Generic playbook for any firm — superseded; the research stays as background.
+- Consequences: Pricing, public launch, Product Hunt, npm publishing and public social posts are out of scope. Firm-specific constraints (approved AI tools, IdP, Git host, data classes, export control, customer design data) must be confirmed with Synopsys IT, security and legal before Phase 1. Supersedes the positioning parts of PLAYBOOK v0.2, not ADR-001.
+- Related: BLK-001 (resolved), P1-002, docs/PLAYBOOK.md

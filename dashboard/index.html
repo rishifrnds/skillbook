@@ -70,7 +70,7 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <nav aria-label="Sections">
-  <a href="#top">Overview</a><a href="#roadmap">Roadmap</a><a href="#features">Features</a><a href="#arch">Architecture</a><a href="#flow">Lifecycle</a><a href="#tree">Product tree</a><a href="#issues">Issues</a><a href="#gtm">Go-to-market</a><a href="#market">Competitors</a><a href="#metrics">Targets</a><a href="#queue">Request queue</a>
+  <a href="#top">Overview</a><a href="#roadmap">Roadmap</a><a href="#features">Features</a><a href="#arch">Architecture</a><a href="#flow">Lifecycle</a><a href="#tree">Product tree</a><a href="#issues">Issues</a><a href="#gtm">Internal launch</a><a href="#market">Competitors</a><a href="#metrics">Targets</a><a href="#queue">Request queue</a>
 </nav>
 <main>
 <section id="top">
@@ -86,7 +86,7 @@ dialog::backdrop{background:#0008}
     <div class="panel">
       <h3>Launch readiness by function</h3>
       <div class="bars" id="gtmBars"></div>
-      <p class="note">Share of launch tasks done. All five functions start at zero.</p>
+      <p class="note">Share of internal launch tasks done. All five start at zero.</p>
       <h3 style="margin-top:14px">Finished deliverables</h3>
       <div id="docs"></div>
     </div>
@@ -95,7 +95,7 @@ dialog::backdrop{background:#0008}
 
 <section id="roadmap">
   <h2>Roadmap: four weeks to the first stop/go test</h2>
-  <p class="note">Phase lengths come from the playbook §7. Start dates are proposed from today (13 Dec 2026) and move when BLK-001 is decided.</p>
+  <p class="note">Phase lengths come from the playbook §7. Start dates are proposed from today (13 Dec 2026) and depend on how fast IT, security and legal answer the open questions.</p>
   <div class="mm"><pre class="mermaid">
 gantt
   dateFormat YYYY-MM-DD
@@ -107,12 +107,12 @@ gantt
   P1 Stretch to week 6         :p1b, after m1, 14d
   P2 IT and security sign-off  :p2, after p1b, 35d
   P3 Platform build            :p3, after p2, 70d
-  section Launch
-  Name, pricing, positioning   :crit, l0, 2026-12-14, 5d
-  Public OSS repo and CLI      :l1, after p0, 14d
-  Landing page and videos      :l2, after l1, 21d
-  Show HN and Product Hunt     :milestone, l3, after l2, 0d
-  Design partners (10 firms)   :l4, after l0, 60d
+  section Internal launch
+  Confirm tools, data, export rules :crit, l0, 2026-12-14, 14d
+  Find executive sponsor            :l1, 2026-12-14, 28d
+  Landing page and 3 videos         :l2, after p0, 28d
+  Town-hall launch                  :milestone, l3, after p2, 0d
+  BU-by-BU rollout                  :l4, after p3, 90d
   </pre></div>
 </section>
 
@@ -225,34 +225,34 @@ mindmap
       CI workflow
       Portal + registry
       MCP server
-    Launch to do
-      Social
+    Internal launch to do
+      Comms
       Distribution
       Analytics
-      Marketing
-      Sales
+      Enablement
+      Stakeholder buy-in
   </pre></div>
 </section>
 
 <section id="issues">
-  <h2>Open issues: no code bugs yet, eleven research and decision gaps</h2>
-  <p class="note">There is no code, so the bug count is zero. These are defects and unknowns in the research that the product and pitch depend on.</p>
+  <h2>Open issues: no code bugs yet, the gaps are Synopsys answers</h2>
+  <p class="note">There is no code, so the bug count is zero. These are questions only Synopsys IT, security, legal and trade compliance can answer, plus leftover research defects.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Issue</th><th>Severity</th><th>Where</th><th></th></tr></thead><tbody id="issRows"></tbody></table></div>
 </section>
 
 <section id="gtm">
-  <h2>Go-to-market: launch work by function</h2>
-  <p class="note">Nothing here is started. Items that post, publish, email or spend money will be drafted by Claude and wait for your OK before anything goes out.</p>
+  <h2>Internal launch: work by function</h2>
+  <p class="note">Nothing here is started. Nothing is sold. Anything that posts to a company channel or emails people is drafted by Claude and waits for your OK.</p>
   <div class="grid5" id="gtmCols"></div>
-  <h3 style="margin-top:28px">Acquisition funnel to instrument</h3>
+  <h3 style="margin-top:28px">Adoption funnel to instrument</h3>
   <div class="mm"><pre class="mermaid">
 flowchart LR
-  V[Site visit] --> G[GitHub star or docs read]
-  G --> I[First skill installed]
-  I --> W[Weekly active installer]
-  W --> P[Team pilot, 10-30 people]
-  P --> C[Stop/go passed]
-  C --> PD[Paid or self-host deal]
+  A[Hears about it] --> B[Opens the catalog]
+  B --> I[First skill installed]
+  I --> W[Uses a skill every week]
+  W --> R[Rates or suggests an edit]
+  R --> C[Publishes own skill]
+  C --> CH[Reviewer or champion]
   </pre></div>
 </section>
 
@@ -339,58 +339,56 @@ const DOCS=[
 ['Own web research','done'],['Scrapy research, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['PLAYBOOK v0.2 spec','done'],['Landing page copy','done'],['Three video scripts (not rendered)','done'],['State system and CLAUDE.md','done'],['This dashboard','done']
 ];
 const ISSUES=[
-['ISS-01','Name and business model undecided: "Skill Hub" (research) vs "skillbook" (repo); free playbook vs paid product','High','BLOCKERS BLK-001'],
-['ISS-02','Can Claude org members publish? Own research says no, Scrapy says "Requires review" mode allows submission','Medium','PLAYBOOK §3b'],
-['ISS-03','Snyk figures: own-findings repeats "1,467 malicious payloads", which the playbook says not to cite','Medium','own-findings §8'],
-['ISS-04','Pilot exit criteria conflict: 15 vs 20 skills, 60% installed vs 30% weekly','Medium','PLAYBOOK §7, §9'],
+['ISS-12','Which AI tools are approved at Synopsys is not confirmed; it decides install targets','High','PLAYBOOK §3'],
+['ISS-13','Internal Git host and IdP not confirmed','High','PLAYBOOK §3'],
+['ISS-14','No written rule yet for customer design data and customer-confidential content in skills','High','PLAYBOOK §3'],
+['ISS-15','Export-control treatment of EDA know-how in skills not confirmed','High','PLAYBOOK §3'],
+['ISS-16','Tokens per task cannot be measured until we know what usage data the AI tools expose','High','PLAYBOOK §11'],
+['ISS-17','IP ownership and recognition of authors need legal and HR agreement','Medium','PLAYBOOK §3'],
+['ISS-02','Can Claude org members publish? Own research says no, Scrapy says "Requires review" mode allows submission','Medium','research PLAYBOOK §3b'],
+['ISS-04','Pilot exit criteria conflict in v0.2: 15 vs 20 skills, 60% installed vs 30% weekly','Low','research PLAYBOOK §7, §9'],
+['ISS-03','own-findings repeats "1,467 malicious payloads", which the v0.2 playbook says not to cite','Low','own-findings §8'],
 ['ISS-05','own-findings §8 says scrapy-findings does not exist; it now does (stale text)','Low','own-findings §8'],
-['ISS-06','AgenticResourceRegistry SSO/SCIM claim unverified (scrape truncated)','Low','§11a'],
-['ISS-07','Tessl pricing and self-host unknown: the closest competitor','High','§3, §11a'],
-['ISS-08','No market sizing and no public case study of an internal SKILL.md program','High','§11a, scrapy §8'],
-['ISS-09','SkillsMP features unknown (403 on scrape)','Low','§11a'],
 ['ISS-10','Videos are scripts only; nothing rendered','Medium','VIDEOS.md'],
-['ISS-11','No vendor feature was tried hands-on; all are vendor claims','Medium','§11a']
+['ISS-11','No vendor catalog was tried hands-on; all features are vendor claims','Medium','research §11a']
 ];
 const GTM={
-Social:[
-['L-S1','Claim handles: X, LinkedIn page, GitHub org, Bluesky'],
-['L-S2','Launch thread on the security wedge: 36.82% of 3,984 public skills had a flaw'],
-['L-S3','Weekly build-in-public post from MEMORY.md progress'],
-['L-S4','Show HN post with the live catalog demo'],
-['L-S5','Posts for r/ClaudeAI and r/cursor that follow each sub\'s rules'],
-['L-S6','LinkedIn carousel: moving off retired custom GPTs']],
+Comms:[
+['L-C1','Open an internal channel for skill questions and announcements'],
+['L-C2','Launch post: what a skill is, how to install one, how to share one'],
+['L-C3','Weekly "skill of the week" post with the measured saving'],
+['L-C4','Slot in a BU town hall or engineering all-hands'],
+['L-C5','Short newsletter item each month with adoption numbers']],
 Distribution:[
-['L-D1','Public GitHub repo: README, licence, quick start'],
-['L-D2','Publish the CLI to npm'],
-['L-D3','Serve a .well-known index so npx skills add works from our URL'],
-['L-D4','Claude Code plugin marketplace.json in the repo'],
-['L-D5','Submit to awesome lists for agent skills and MCP'],
-['L-D6','Product Hunt launch page'],
-['L-D7','MCP registry entry once the MCP server exists']],
+['L-D1','Internal Git repo with skills/, CODEOWNERS and the CI gate'],
+['L-D2','One-line install that works with each approved AI tool'],
+['L-D3','Generated catalog page on an already-approved internal host'],
+['L-D4','.well-known index so the install command can find skills'],
+['L-D5','Starter packs per role, e.g. new hire, DV engineer, PM'],
+['L-D6','Claude Code marketplace.json if Claude Code is approved']],
 Analytics:[
-['L-A1','Pick the north star: weekly active installers'],
-['L-A2','Privacy-friendly site analytics on the landing page'],
-['L-A3','Opt-in CLI install ping, no prompt or content logging'],
-['L-A4','Funnel events: visit, star, install, pilot, paid'],
-['L-A5','Zero-result search log feeding a wanted-skills board'],
-['L-A6','Pilot metrics sheet from playbook §9']],
-Marketing:[
-['L-M1','Build the landing page from LANDING_PAGE.md'],
-['L-M2','Render the three HyperFrames videos'],
-['L-M3','Article: why skill scanners alone fail (Trail of Bits, Snyk, Koi)'],
-['L-M4','Migration guide from retired custom GPTs to plain skills'],
-['L-M5','Comparison pages: vs Tessl, JFrog, Cloudsmith, vendor catalogs'],
-['L-M6','Lead magnet: the IT/security sign-off package templates'],
-['L-M7','Docs plus llms.txt for AI search visibility']],
-Sales:[
-['L-X1','ICP and the four buyer archetypes from the research'],
-['L-X2','Pricing and packaging (blocked by BLK-001)'],
-['L-X3','List of 10 design-partner firms'],
-['L-X4','Pilot offer: 4-week MVP with stop/go criteria'],
-['L-X5','Security questionnaire pack (SIG, CSA AI-CAIQ)'],
-['L-X6','Demo script and sandbox catalog'],
-['L-X7','Outbound sequence for AI-enablement and platform leads'],
-['L-X8','Champion kit: office hours, starter packs, recognition']]
+['L-A1','North star: weekly active installers'],
+['L-A2','Token baseline: tokens per task with vs without a skill'],
+['L-A3','Hours-saved self-report after each use (2 clicks)'],
+['L-A4','Catalog page views and zero-result searches'],
+['L-A5','Reuse ratio: installs per published skill'],
+['L-A6','Monthly impact report for the sponsor']],
+Enablement:[
+['L-E1','Internal landing page from LANDING_PAGE.md'],
+['L-E2','Render the three short how-to videos'],
+['L-E3','Author guide: the authoring standard in 1 page'],
+['L-E4','Weekly 30-minute office hours'],
+['L-E5','Skill-a-thon: one afternoon, each team ships 1 skill'],
+['L-E6','Champion network: one per business unit'],
+['L-E7','Recognition: skill of the month, credit in reviews (HR to agree)']],
+Buy_in:[
+['L-B1','Manager OK and a named security contact for the pilot'],
+['L-B2','Executive sponsor with an AI-productivity mandate'],
+['L-B3','Answers from IT on approved AI tools, Git host and IdP'],
+['L-B4','Data rules from security: customer data, design data, classes'],
+['L-B5','Trade-compliance view on export-controlled content'],
+['L-B6','Legal and HR view on IP ownership and recognition'],
+['L-B7','Sign-off package for Phase 2']]
 };
 const COMP=[
 ['skillbook (target)','Y','Y','P','Y','Y','Y'],
@@ -408,7 +406,7 @@ const COMP=[
 ];
 const GO=[['Weekly installers',0,30,'%'],['Outside contributors',0,3,''],['Seed skills',0,20,''],['Security incidents',0,0,'']];
 const TGT=[['Installed 1+',0,60,'%'],['Weekly active',0,40,'%'],['Approved skills',0,20,''],['Authors',0,5,''],['Avg rating',0,4,''],['Hours saved/mo',0,2,'']];
-const DECS=[['ADR-001','Skills stay plain SKILL.md in Git; governance in a separate registry record','accepted'],['ADR-002','Dashboard is a claude.ai artifact with a db request queue','accepted'],['BLK-001','Name and business model not decided; blocks marketing and sales','open, escalates 15 Dec']];
+const DECS=[['ADR-001','Skills stay plain SKILL.md in Git; governance in a separate registry record','accepted'],['ADR-002','Dashboard is a claude.ai artifact with an owner-only request queue','accepted'],['ADR-003','Internal Synopsys productivity program; nothing is monetized','accepted'],['BLK-001','Name and business model (resolved by ADR-003)','resolved']];
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -428,7 +426,7 @@ $('#kpis').innerHTML=[
 const bar=(label,parts,total,right)=>`<div class="row"><span>${esc(label)}</span><div class="track">${parts.map(p=>`<i style="width:${total?p[0]/total*100:0}%;background:${p[1]}"></i>`).join('')}</div><span>${esc(right)}</span></div>`;
 const areas=[...new Set(FEATURES.map(f=>f[2]))];
 $('#areaBars').innerHTML=areas.map(a=>{const fs=FEATURES.filter(f=>f[2]===a),c=s=>fs.filter(f=>f[4]===s).length;return bar(a,[[c('verified'),'var(--teal)'],[c('implemented'),'var(--gold)'],[c('in progress'),'var(--claret)'],[c('planned'),'var(--line)']],fs.length,(c('verified')+c('implemented'))+' of '+fs.length)}).join('');
-$('#gtmBars').innerHTML=Object.entries(GTM).map(([k,v])=>bar(k,[[0,'var(--teal)']],v.length,'0 of '+v.length)).join('');
+$('#gtmBars').innerHTML=Object.entries(GTM).map(([k,v])=>bar(k.replace('_',' '),[[0,'var(--teal)']],v.length,'0 of '+v.length)).join('');
 $('#docs').innerHTML=DOCS.map(d=>`<div class="task"><span>${esc(d[0])}</span><span class="pill done">${esc(d[1])}</span></div>`).join('');
 
 const fill=(id,vals)=>{$(id).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''))};
@@ -444,12 +442,12 @@ function drawFeatures(){
 
 const sev={High:'block',Medium:'prog',Low:''};
 $('#issRows').innerHTML=ISSUES.map(i=>`<tr><td>${esc(i[0])}</td><td>${esc(i[1])}</td><td><span class="pill ${sev[i[2]]}">${esc(i[2])}</span></td><td>${esc(i[3])}</td><td>${btn('issue',i[0])}</td></tr>`).join('');
-$('#gtmCols').innerHTML=Object.entries(GTM).map(([k,v])=>`<div class="panel"><h3>${esc(k)}</h3>${v.map(t=>`<div class="task"><span>${esc(t[1])}<small>${esc(t[0])} · to do</small></span>${btn('launch',t[0])}</div>`).join('')}</div>`).join('');
+$('#gtmCols').innerHTML=Object.entries(GTM).map(([k,v])=>`<div class="panel"><h3>${esc(k.replace('_',' '))}</h3>${v.map(t=>`<div class="task"><span>${esc(t[1])}<small>${esc(t[0])} · to do</small></span>${btn('launch',t[0])}</div>`).join('')}</div>`).join('');
 const mark=v=>v==='Y'?'<span class="yes">Y</span>':v==='P'?'<span class="part">P</span>':`<span class="no">${esc(v)}</span>`;
 $('#compRows').innerHTML=COMP.map(r=>`<tr><td>${r[0].includes('target')?'<b>'+esc(r[0])+'</b>':esc(r[0])}</td>${r.slice(1).map(v=>`<td>${mark(v)}</td>`).join('')}</tr>`).join('');
 const tbar=r=>bar(r[0],[[r[1],'var(--teal)']],r[2]||1,r[1]+r[3]+' / '+(r[2]===0?'0 (must stay)':r[2]+r[3]));
 $('#goBars').innerHTML=GO.map(tbar).join('');$('#tgtBars').innerHTML=TGT.map(tbar).join('');
-$('#decs').innerHTML=DECS.map(d=>`<div class="task"><span><b>${esc(d[0])}</b> ${esc(d[1])}</span><span class="pill ${d[2].startsWith('open')?'block':'done'}">${esc(d[2])}</span></div>`).join('');
+$('#decs').innerHTML=DECS.map(d=>`<div class="task"><span><b>${esc(d[0])}</b> ${esc(d[1])}</span><span class="pill ${d[2].startsWith('open')?'block':d[2]==='resolved'?'':'done'}">${esc(d[2])}</span></div>`).join('');
 
 /* --- request queue --- */
 const lookup=(k,id)=>k==='feature'?FEATURES.find(f=>f[0]===id)?.[1]:k==='issue'?ISSUES.find(f=>f[0]===id)?.[1]:k==='launch'?gtmAll.find(f=>f[0]===id)?.[1]:id;

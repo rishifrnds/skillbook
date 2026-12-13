@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-13T16:47:00Z_
+_Last updated: 2026-12-13T17:05:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,11 +8,11 @@ _Last updated: 2026-12-13T16:47:00Z_
 - Lock held: yes
 
 ## Right now
-Waiting on the user for BLK-001 (name and business model).
+Running playbook review round 2.
 
 ## Active step
-- Step ID: none (P1-001 done)
-- Sub-state: idle
+- Step ID: P1-004
+- Sub-state: v0.4 written; round 2 critique running
 - Started: 2026-12-13T16:40:19Z
 
 ## Last commit
