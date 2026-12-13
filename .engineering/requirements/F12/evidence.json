@@ -6,7 +6,7 @@
    "pass": true
   },
   {
-   "detail": "208 tests, 0 skipped",
+   "detail": "209 tests, 0 skipped",
    "gate": "catalog suite + lint regression",
    "pass": true
   },
@@ -43,8 +43,8 @@
  ],
  "hashes": {
   "CATALOG.md": "b7ea0acd603e1b9e",
-  "scripts/skillbook.py": "6ef604846f142c87",
-  "tests/test_catalog.py": "f308f4cf618b2412",
+  "scripts/skillbook.py": "8a4146559b890552",
+  "tests/test_catalog.py": "bf364a324d90fe59",
   "tests/test_catalog_mutation.py": "369945dc7f99b404"
  },
  "pending_outside_approval": [
