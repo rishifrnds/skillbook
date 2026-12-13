@@ -23,3 +23,12 @@
 | R2-07 | 2 | medium | Write tests unspecified | Real Windows PermissionError; mocks; no tmp leftover | ACCEPTED_AND_FIXED |
 | R2-08 | 2 | low | tmp leftover committable | .gitignore entry + test | ACCEPTED_AND_FIXED |
 | R2-09 | 2 | low | Case-insensitive www; cfg edge exits | Specified | ACCEPTED_AND_FIXED |
+| R3-01 | 3 | high | Summary and counts conflict on every PR; misleading token total | F002 removed; index without counts | ACCEPTED_AND_FIXED |
+| R3-02 | 3 | high | F010 should also be a lint error at author time | Catalog backstop kept; lint rule change pending user decision (changes signed-off F05 rules) | BLOCKED — user decision |
+| R3-03 | 3 | medium | F010 false refusals; advice | Rewording advice; registry template comment | ACCEPTED_AND_FIXED |
+| R3-04 | 3 | high | No carrier for --check without CI | PR template line; stale-page sentence | ACCEPTED_AND_FIXED |
+| R3-05 | 3 | medium | GitLab URL yields wrong links | GitHub-only stated; Confirm row | ACCEPTED_AND_FIXED |
+| R3-06 | 3 | medium | Overbuilt for pilot | Listed cuts | ACCEPTED_AND_FIXED |
+| R3-07 | 3 | low | catalog.json scope creep | Agent pointer line | ACCEPTED_AND_FIXED |
+| R3-08 | 3 | low | Mode B skills missing | PR invitation line | ACCEPTED_AND_FIXED |
+| R3-09 | 3 | low | Staleness marker silently dropped | Exclusion stated | ACCEPTED_AND_FIXED |

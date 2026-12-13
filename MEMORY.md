@@ -100,6 +100,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) .engineering/requirements/F12/
   next: F12-002 critique rounds
 
+- [F12-003] 2026-12-14T10:30:00Z  status: done
+  what: catalog command implemented (shared frontmatter splitter; lint regression 179 OK); tests/test_catalog.py 29 OK, 0 skipped; mutation 6/6 killed after verification gap Q-01 fixed; CATALOG.md, issue/PR templates, skillbook.cfg, .gitattributes eol=lf, catalog fixture
+  artifacts: (this commit) scripts/skillbook.py, tests/test_catalog*.py, tests/fixtures/catalog/, tests/golden/catalog_*.md, CATALOG.md, .github/, skillbook.cfg
+  next: F12-004 sign-off + audit
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

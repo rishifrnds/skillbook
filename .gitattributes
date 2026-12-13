@@ -1,2 +1,3 @@
 tests/golden/* -text
 tests/fixtures/unicode/* -text
+CATALOG.md text eol=lf

@@ -1,0 +1,10 @@
+owner: owner-c1
+backup_owner: backup-c1
+domain: code-review
+reads_untrusted_input: yes
+touches_private_data: none
+outbound: none
+executes: no
+verified_tool:
+verified_model:
+verified_date:

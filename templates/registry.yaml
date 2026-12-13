@@ -1,5 +1,6 @@
 # Copy to registry/<skill-name>.yaml. Flat "key: value" lines only.
 owner: your-name
+# owner: a name or role, no @ and no email
 backup_owner: colleague-name
 domain: writing
 # domain is one of: writing, code-review, scripting, data-analysis, it-and-admin, public-engineering

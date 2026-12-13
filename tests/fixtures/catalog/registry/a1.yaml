@@ -1,0 +1,10 @@
+owner: owner-a1
+backup_owner: backup-a1
+domain: writing
+reads_untrusted_input: no
+touches_private_data: none
+outbound: none
+executes: no
+verified_tool: cursor
+verified_model: model-x
+verified_date: 2026-12-01

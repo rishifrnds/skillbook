@@ -1,6 +1,6 @@
 # REQ-F12 — `skillbook.py catalog`: the "check before you build" page with rating links
 
-Spec revision: 3 (2026-12-14; after plan-review rounds 1–2). Rev 3 amendments at the end supersede earlier text. Source: `docs/PLAYBOOK.md` v0.6 §5, §10; ADR-004 (Cursor marketplace installs; ratings and reviews as one issue per skill on the company Git host; mode A requires GitHub); `docs/REUSE.md`. Risk tier: **medium** (publishes colleague-written text to everyone). Profile: A + adversarial inputs.
+Spec revision: 4 — FROZEN (2026-12-14; after plan-review rounds 1–3). Rev 3 and rev 4 amendments at the end supersede earlier text. Source: `docs/PLAYBOOK.md` v0.6 §5, §10; ADR-004 (Cursor marketplace installs; ratings and reviews as one issue per skill on the company Git host; mode A requires GitHub); `docs/REUSE.md`. Risk tier: **medium** (publishes colleague-written text to everyone). Profile: A + adversarial inputs.
 
 ## Interface
 `python scripts/skillbook.py catalog [ROOT] [--repo-url URL] [--check]`
@@ -47,3 +47,13 @@ Directed tests per F001–F010; independent reference parser in the tests (split
 7. **Write tests**: Windows real PermissionError by holding `CATALOG.md` open; POSIX mocks `os.replace`; assert exit 1, message, unchanged bytes, no `CATALOG.md.*.tmp`. Link refusal via fake lstat. No `\r` in bytes written by a subprocess. (R2-07)
 8. `.gitignore` gains `CATALOG.md.*.tmp`, with a test. (R2-08)
 9. Malformed, linked or non-UTF-8 `skillbook.cfg`, and `--repo-url ""` → exit 2. (R2-09)
+
+## Rev 4 amendments (after round 3; supersede earlier text)
+1. **F002 removed.** F005 index lists domain links without counts. Bijection: page names = `skills/` listing; index domains = `##` headings = source domains. Token totals stay in `lint` output only. (R3-01)
+2. **F010 stays a catalog refusal (whole catalog, exit 1).** Moving the same patterns into lint as an error (`E-CATALOGTEXT`, rules 2) changes the signed-off F05 rule set and is **pending the user's decision**. (R3-02)
+3. Refusal message adds rewording advice ("e.g. 'number 3', 'the Override annotation'; put links in references/"). `templates/registry.yaml` gains "# owner: a name or role, no @ and no email". (R3-03)
+4. **Carrier for --check**: `.github/pull_request_template.md` with the line `- [ ] python scripts/skillbook.py catalog --check exits 0 (paste the output)` (the §7a checklist joins it under REQ F08). F001 adds: "If a skill folder is missing here, the page is stale: run `python scripts/skillbook.py catalog`." (R3-04)
+5. Repo URL: GitHub.com or GitHub Enterprise only; `--repo-url` help and `skillbook.cfg` comment say so; **Confirm** row "company Git host type" added to docs/CURSOR_QUESTIONS.md. (R3-05)
+6. **Cuts**: atomic temp-file machinery, its `.gitignore` entry and tests, POSIX `os.replace` mock, fake-lstat link test (real symlink test, skip where not permitted), per-character and per-alternative mutants, directory/linked/non-UTF-8 cfg cases (one "unreadable cfg → exit 2" test). Write = plain binary write; keep the PermissionError message and the link/directory refusal. Mutants kept: drop last skill, drop a domain, reverse sort, skip lint gate, `--check` always 0, ignore cfg. Rev 3 items 3, 7, 8 are narrowed accordingly. (R3-06)
+7. F001 adds: "AI agents: read the `description:` line of `skills/*/SKILL.md` rather than this page." and "To list a skill published from Cursor here, open a pull request adding it under `skills/`." (R3-07, R3-08)
+8. Exclusions add: no staleness marker (needs a clock; deferred). (R3-09)

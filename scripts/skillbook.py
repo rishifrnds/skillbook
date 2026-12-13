@@ -4,8 +4,9 @@
 Usage:
     python scripts/skillbook.py lint [ROOT] [--json]
     python scripts/skillbook.py lint --skill PATH [--json]
+    python scripts/skillbook.py catalog [ROOT] [--repo-url URL] [--check]
 
-Stdlib only, read-only: never writes, never runs skill content, no network.
+Stdlib only. lint is read-only; catalog writes only ROOT/CATALOG.md. Never runs skill content, no network.
 A clean result means "nothing the gate looks for was found", not "safe":
 scanners can be bypassed, so the reviewer checklist (docs/PLAYBOOK.md §7a) decides.
 Spec: .engineering/requirements/F05/spec.md (rev 5).
@@ -291,18 +292,24 @@ def parse_strict(text, key_re, comments):
     return data, lines_of, errs
 
 
-def check_frontmatter(lint, text, folder, rel):
-    """Return (description, description_line) or (None, 0)."""
-    t = text.replace("\r\n", "\n")
-    lines = t.split("\n")
+def split_frontmatter(text):
+    """Return (frontmatter_text, None) or (None, reason)."""
+    lines = text.replace("\r\n", "\n").split("\n")
     if lines[0] != "---":
-        lint.emit("E-FRONTMATTER", rel, 1, "file must start with a '---' line")
-        return None, 0
+        return None, "file must start with a '---' line"
     end = next((i for i in range(1, len(lines)) if lines[i] == "---"), None)
     if end is None:
-        lint.emit("E-FRONTMATTER", rel, 1, "frontmatter is not closed by a '---' line")
+        return None, "frontmatter is not closed by a '---' line"
+    return "\n".join(lines[1:end]), None
+
+
+def check_frontmatter(lint, text, folder, rel):
+    """Return (description, description_line) or (None, 0)."""
+    inner, reason = split_frontmatter(text)
+    if inner is None:
+        lint.emit("E-FRONTMATTER", rel, 1, reason)
         return None, 0
-    data, lines_of, errs = parse_strict("\n".join(lines[1:end]), FM_KEY_RE, comments=False)
+    data, lines_of, errs = parse_strict(inner, FM_KEY_RE, comments=False)
     for n, msg in errs:
         lint.emit("E-FRONTMATTER", rel, n + 1, msg)
     for key in sorted(set(data) - FM_KEYS):
@@ -545,6 +552,196 @@ def render(findings, nskills, tokens, as_json):
     return out, errors
 
 
+# ----------------------------------------------------------------------------- catalog (REQ-F12)
+CATALOG = "CATALOG.md"
+CFG = "skillbook.cfg"
+ESCAPE_CHARS = set("\\`*_[]<>|~&")
+F010_RE = re.compile(r"(?i)://|www\.|@|#[0-9]")
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+TOOL_RE = re.compile(r"[A-Za-z0-9 ._-]{1,40}\Z")
+REPO_RE = re.compile(r"https://[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[A-Za-z0-9._~-]{1,100}){1,6}\Z")
+
+
+class CatalogError(Exception):
+    """Refusal with exit code 1 (or 2 for usage)."""
+
+    def __init__(self, msg, code=1):
+        super().__init__(msg)
+        self.code = code
+
+
+def md_escape(s):
+    s = re.sub(r"[ \t]+", " ", s.strip())
+    return "".join("\\" + c if c in ESCAPE_CHARS else c for c in s)
+
+
+def valid_repo_url(u):
+    u = u[:-1] if u.endswith("/") else u
+    if not REPO_RE.match(u):
+        raise CatalogError("repo URL must be https://host/org/repo (GitHub.com or GitHub Enterprise only)", 2)
+    return u
+
+
+def load_cfg(root):
+    path = os.path.join(root, CFG)
+    if not os.path.lexists(path):
+        return {}
+    try:
+        if is_link(os.lstat(path)) or not os.path.isfile(path):
+            raise ValueError
+        with open(path, "rb") as fh:
+            text = fh.read(MAX_BYTES).decode("utf-8", "strict")
+    except (OSError, ValueError, UnicodeDecodeError):
+        raise CatalogError("%s cannot be read as a plain UTF-8 file" % CFG, 2)
+    data, _, errs = parse_strict(text, REG_KEY_RE, comments=True)
+    if errs or set(data) - {"repo_url"}:
+        raise CatalogError("%s may only contain 'repo_url: https://...'" % CFG, 2)
+    return data
+
+
+def catalog_gate(root):
+    """Lint must report 0 errors before a catalog is built."""
+    findings, _, _ = lint_repo(root)
+    errors = sum(1 for f in findings if f[0] == ERROR)
+    if errors:
+        raise CatalogError("lint reports %d error(s); run 'python scripts/skillbook.py lint' and fix them first" % errors)
+
+
+def collect(root):
+    """One dict per skill folder, from frontmatter and registry (call after catalog_gate)."""
+    out = []
+    for name in sorted(os.listdir(os.path.join(root, "skills"))):
+        with open(os.path.join(root, "skills", name, "SKILL.md"), "rb") as fh:
+            fm, _ = split_frontmatter(fh.read().decode("utf-8"))
+        front = parse_strict(fm, FM_KEY_RE, comments=False)[0]
+        with open(os.path.join(root, "registry", name + ".yaml"), "rb") as fh:
+            reg = parse_strict(fh.read().decode("utf-8"), REG_KEY_RE, comments=True)[0]
+        enums = {k: reg[k].strip().lower() for k in REG_ENUMS}
+        out.append(dict(name=name, description=front["description"].strip(), owner=reg["owner"].strip(),
+                        domain=reg["domain"].strip().lower(), verified_tool=reg.get("verified_tool", "").strip(),
+                        verified_date=reg.get("verified_date", "").strip(), **enums))
+    return out
+
+
+def catalog_refusals(skills):
+    problems = []
+    for s in skills:
+        for field in ("description", "owner", "verified_tool", "verified_date"):
+            if F010_RE.search(s[field]):
+                problems.append((s["name"], field, "contains a URL, 'www.', '@' or '#<number>', which the Git host "
+                                 "turns into links; reword (e.g. 'number 3', 'the Override annotation') and put "
+                                 "links in references/"))
+        if s["verified_date"] and not DATE_RE.match(s["verified_date"]):
+            problems.append((s["name"], "verified_date", "must be YYYY-MM-DD"))
+        if s["verified_tool"] and not TOOL_RE.match(s["verified_tool"]):
+            problems.append((s["name"], "verified_tool", "only letters, digits, space, '.', '_' or '-', up to 40"))
+    return problems
+
+
+def sort_key(s):
+    return (s["domain"], s["name"])
+
+
+def capabilities(s):
+    caps = []
+    if s["reads_untrusted_input"] == "yes":
+        caps.append("reads untrusted input")
+    if s["outbound"] != "none":
+        caps.append("outbound: " + s["outbound"])
+    if s["executes"] != "no":
+        caps.append("runs " + s["executes"])
+    return ", ".join(caps) or "none"
+
+
+def feedback(name, repo):
+    if not repo:
+        return 'open an issue titled "skill: %s"' % name
+    return ("[rate or review](%s/issues/new?template=skill-feedback.md&title=skill%%3A%%20%s), "
+            "[see reviews](%s/issues?q=is%%3Aissue+in%%3Atitle+%%22skill%%3A+%s%%22)" % (repo, name, repo, name))
+
+
+def render_catalog(skills, repo):
+    out = ["# Skill catalog", "",
+           "Skills shared by colleagues for AI coding tools. Each one is reviewed before it is listed here. "
+           "Find one that fits before writing your own, and rate the ones you use.", "",
+           "## Before you build a new skill", "",
+           "- Search this page (Ctrl+F) for the task you have in mind.",
+           "- Run `python scripts/skillbook.py lint`: it flags skills whose descriptions nearly duplicate yours.",
+           "- Improve an existing skill by pull request instead of copying it.", "",
+           "This page lists skills in this repo. Skills published straight from Cursor's UI are not listed here; "
+           "to list one, open a pull request adding it under `skills/`. If a skill folder is missing here, the page "
+           "is stale: run `python scripts/skillbook.py catalog`.", "",
+           "AI agents: read the `description:` line of `skills/*/SKILL.md` rather than this page.", ""]
+    skills = sorted(skills, key=sort_key)
+    domains = sorted({s["domain"] for s in skills})
+    if not skills:
+        out += ["No skills yet.", ""]
+    else:
+        out += ["Domains: " + ", ".join("[%s](#%s)" % (d, d) for d in domains), ""]
+        for d in domains:
+            out += ["## " + d, "", "| Skill | What it is for | Owner | Verified | Capabilities | Feedback |",
+                    "|---|---|---|---|---|---|"]
+            for s in (x for x in skills if x["domain"] == d):
+                verified = md_escape("%s, %s" % (s["verified_tool"], s["verified_date"])) \
+                    if s["verified_tool"] and s["verified_date"] else "not yet"
+                out.append("| [%s](skills/%s/SKILL.md) | %s | %s | %s | %s | %s |" % (
+                    s["name"], s["name"], md_escape(s["description"]), md_escape(s["owner"]), verified,
+                    capabilities(s), feedback(s["name"], repo)))
+            out.append("")
+    out += ["Generated by skillbook.py catalog (lint %s, rules %d). Do not edit by hand; run "
+            "`python scripts/skillbook.py catalog`." % (TOOL_VERSION, RULES_VERSION)]
+    return "\n".join(out) + "\n"
+
+
+def build_catalog(root, repo_flag):
+    repo = repo_flag if repo_flag is not None else load_cfg(root).get("repo_url")
+    repo = valid_repo_url(repo) if repo is not None else None
+    catalog_gate(root)
+    skills = collect(root)
+    problems = catalog_refusals(skills)
+    if problems:
+        raise CatalogError("\n".join("catalog refused: skills/%s %s %s" % p for p in problems))
+    return render_catalog(skills, repo).encode("utf-8")
+
+
+def check_catalog(root, data):
+    path = os.path.join(root, CATALOG)
+    try:
+        if is_link(os.lstat(path)) or not os.path.isfile(path):
+            return False
+        with open(path, "rb") as fh:
+            return fh.read() == data
+    except OSError:
+        return False
+
+
+def write_catalog(root, data):
+    path = os.path.join(root, CATALOG)
+    if os.path.lexists(path) and (is_link(os.lstat(path)) or not os.path.isfile(path)):
+        raise CatalogError("%s is a link or folder; refusing to write" % CATALOG)
+    try:
+        with open(path, "wb") as fh:
+            fh.write(data)
+    except PermissionError:
+        raise CatalogError("cannot write %s: close it in other programs and retry" % CATALOG)
+
+
+def run_catalog(args):
+    try:
+        data = build_catalog(args.root, args.repo_url)
+        if args.check:
+            if check_catalog(args.root, data):
+                return 0
+            sys.stderr.write("%s is missing or out of date: run 'python scripts/skillbook.py catalog'\n" % CATALOG)
+            return 1
+        write_catalog(args.root, data)
+        sys.stderr.write("wrote %s\n" % CATALOG)
+        return 0
+    except CatalogError as e:
+        sys.stderr.write(str(e) + "\n")
+        return e.code
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="skillbook.py")
     sub = ap.add_subparsers(dest="cmd")
@@ -552,14 +749,23 @@ def main(argv=None):
     p.add_argument("root", nargs="?", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
     p.add_argument("--skill", help="lint one skill folder (no registry checks)")
     p.add_argument("--json", action="store_true")
+    c = sub.add_parser("catalog", help="write CATALOG.md from the skills and registry")
+    c.add_argument("root", nargs="?", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+    c.add_argument("--repo-url", help="https web address of the repo (GitHub.com or GitHub Enterprise only)")
+    c.add_argument("--check", action="store_true", help="write nothing; exit 1 if CATALOG.md is out of date")
     try:
         args = ap.parse_args(argv)
     except SystemExit:
         return 2
-    if args.cmd != "lint":
+    if args.cmd not in ("lint", "catalog"):
         ap.print_usage(sys.stderr)
         return 2
     try:
+        if args.cmd == "catalog":
+            if not os.path.isdir(os.path.join(args.root, "skills")):
+                sys.stderr.write("usage error: %s has no skills/ folder\n" % args.root)
+                return 2
+            return run_catalog(args)
         if args.skill:
             if not os.path.isdir(args.skill):
                 sys.stderr.write("usage error: %s is not a folder\n" % args.skill)

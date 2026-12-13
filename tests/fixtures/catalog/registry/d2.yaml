@@ -1,0 +1,10 @@
+owner: owner-d2
+backup_owner: backup-d2
+domain: data-analysis
+reads_untrusted_input: no
+touches_private_data: none
+outbound: network
+executes: no
+verified_tool:
+verified_model:
+verified_date:
