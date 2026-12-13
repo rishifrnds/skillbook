@@ -61,6 +61,13 @@
 | F5 | Are skills that include scripts allowed? Any restrictions (no network, no installs)? | Unknown. Cursor allows scripts; local sandbox policy exists (Local). |
 | F6 | Can we host a shared catalog page on the internal Git host (e.g. GitHub Pages or README) visible to all Cursor users? | Likely yes; IT question. |
 
+## H. Catalog (added 14 Dec)
+| # | Question | Answer |
+|---|---|---|
+| H1 | Which Git host type holds the skills repo: GitHub.com, GitHub Enterprise Server, GitLab or other? The catalog's feedback links work only on GitHub forms. | |
+| H2 | Does the host honour `.github/ISSUE_TEMPLATE/` and can the `skill-feedback` label be created? | |
+| H3 | In rendered repo files on the company host, do `$...$` (math), `GH-12`, commit SHAs or custom references (e.g. ticket keys) become links or change appearance? | |
+
 ## G. Nice-to-have
 | # | Question | Answer |
 |---|---|---|

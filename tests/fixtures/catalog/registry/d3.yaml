@@ -1,0 +1,10 @@
+owner: owner-d3
+backup_owner: backup-d3
+domain: it-and-admin
+reads_untrusted_input: no
+touches_private_data: none
+outbound: mcp
+executes: shell
+verified_tool:
+verified_model:
+verified_date:

@@ -1,0 +1,40 @@
+{
+  "requirement_id": "F12",
+  "title": "skillbook.py catalog: CATALOG.md with per-skill feedback links",
+  "spec_revision": 4,
+  "starting_git_revision": "c53df1f",
+  "branch": "feat/F12-catalog",
+  "risk_tier": "medium",
+  "verification_profiles": [
+    "A-deterministic",
+    "adversarial-inputs"
+  ],
+  "current_phase": "signed off: CONDITIONAL",
+  "completed_phases": [
+    "1 reconciliation",
+    "2 selection",
+    "3 manifest",
+    "4 specification",
+    "5 reuse",
+    "6 plan v0",
+    "7 rounds 1-3 (30 findings; R3-02 blocked on user)",
+    "8 contract frozen (rev 4)",
+    "implementation",
+    "verification 29 catalog + 179 lint regression",
+    "mutation 6/6",
+    "sign-off validator",
+    "independent audit PASS WITH FINDINGS -> A-01..A-04 fixed",
+    "dashboard update",
+    "merge"
+  ],
+  "scope_note": "verify/list-foreign removed from F12: install script replaced by Cursor marketplace (ADR-004)",
+  "signoff_status": "CONDITIONAL (R3-02 awaiting user decision; host Confirm items H1-H3)",
+  "next_action": "User decision on R3-02; next requirement by priority: PR checklist and CONTRIBUTING (F08/F17)",
+  "open_defects": [],
+  "verification_results": {
+    "tests": "209 (30 catalog + 179 lint)",
+    "skipped": 0,
+    "mutation": "6/6 catalog, 35/35 lint",
+    "platform": "Windows, Py 3.12.13"
+  }
+}
