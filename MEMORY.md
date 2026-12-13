@@ -80,6 +80,11 @@ No archives yet — first phase in progress.
   artifacts: (next commit) .engineering/requirements/F05/{spec.md,plan-v2.md,review-ledger.md}, tooling/gen_hidden_ranges.py, .gitattributes
   next: F05-003 implement lint
 
+- [F05-003] 2026-12-14T07:00:00Z  status: done
+  what: scripts/skillbook.py lint implemented; tests/test_lint.py 125 tests OK (23 s, 0 skips on Windows/Py3.12); mutation qualification 35/35 codes killed, unmutated 0 failures; defects D-01, D-02 fixed, test bug T-01 fixed
+  artifacts: (next commit) scripts/skillbook.py, tests/test_lint.py, tests/test_lint_mutation.py, tests/golden/, tests/fixtures/sample/, .engineering/requirements/F05/defects.md
+  next: F05-004 sign-off validator + independent audit
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

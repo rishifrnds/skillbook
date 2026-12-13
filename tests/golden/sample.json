@@ -1,0 +1,125 @@
+{
+ "findings": [
+  {
+   "code": "F-PLACEHOLDER",
+   "level": "FLAG",
+   "line": 2,
+   "message": "owner or backup owner is a placeholder or the same person: backup_owner",
+   "path": "registry/meeting-notes-to-actions.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 8,
+   "message": "verified_* field is empty: verified_tool",
+   "path": "registry/meeting-notes-to-actions.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 9,
+   "message": "verified_* field is empty: verified_model",
+   "path": "registry/meeting-notes-to-actions.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 10,
+   "message": "verified_* field is empty: verified_date",
+   "path": "registry/meeting-notes-to-actions.yaml"
+  },
+  {
+   "code": "F-PLACEHOLDER",
+   "level": "FLAG",
+   "line": 2,
+   "message": "owner or backup owner is a placeholder or the same person: backup_owner",
+   "path": "registry/pr-description-from-diff.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 8,
+   "message": "verified_* field is empty: verified_tool",
+   "path": "registry/pr-description-from-diff.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 9,
+   "message": "verified_* field is empty: verified_model",
+   "path": "registry/pr-description-from-diff.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 10,
+   "message": "verified_* field is empty: verified_date",
+   "path": "registry/pr-description-from-diff.yaml"
+  },
+  {
+   "code": "F-PLACEHOLDER",
+   "level": "FLAG",
+   "line": 2,
+   "message": "owner or backup owner is a placeholder or the same person: backup_owner",
+   "path": "registry/weekly-status-from-notes.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 8,
+   "message": "verified_* field is empty: verified_tool",
+   "path": "registry/weekly-status-from-notes.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 9,
+   "message": "verified_* field is empty: verified_model",
+   "path": "registry/weekly-status-from-notes.yaml"
+  },
+  {
+   "code": "F-UNVERIFIED",
+   "level": "FLAG",
+   "line": 10,
+   "message": "verified_* field is empty: verified_date",
+   "path": "registry/weekly-status-from-notes.yaml"
+  },
+  {
+   "code": "I-TOKENS",
+   "level": "INFO",
+   "line": 3,
+   "message": "estimated description tokens: about 43",
+   "path": "skills/meeting-notes-to-actions/SKILL.md"
+  },
+  {
+   "code": "I-TOKENS",
+   "level": "INFO",
+   "line": 3,
+   "message": "estimated description tokens: about 39",
+   "path": "skills/pr-description-from-diff/SKILL.md"
+  },
+  {
+   "code": "F-INJECT",
+   "level": "FLAG",
+   "line": 8,
+   "message": "instruction-override or concealment phrase: 1 match(es)",
+   "path": "skills/pr-description-from-diff/tests/example-input.md"
+  },
+  {
+   "code": "I-TOKENS",
+   "level": "INFO",
+   "line": 3,
+   "message": "estimated description tokens: about 39",
+   "path": "skills/weekly-status-from-notes/SKILL.md"
+  }
+ ],
+ "rules_version": 1,
+ "summary": {
+  "description_tokens_total": 121,
+  "errors": 0,
+  "flags": 13,
+  "skills": 3
+ },
+ "tool_version": "1.0",
+ "version": 1
+}
