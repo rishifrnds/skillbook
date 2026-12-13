@@ -95,7 +95,7 @@ dialog::backdrop{background:#0008}
 
 <section id="cursor">
   <h2>Cursor check: ten things to confirm in a real account</h2>
-  <p class="note">From docs/CURSOR_FEASIBILITY.md. Desk research says members can publish and teammates can install; nothing documents ratings, reviews or install counts. Cursor's docs URLs redirected on 13 Dec 2026, so these must be tried hands-on. The full question list for Synopsys's Cursor admins (36 questions in 7 groups) is in docs/CURSOR_QUESTIONS.md.</p>
+  <p class="note">From docs/CURSOR_FEASIBILITY.md. Desk research says members can publish and teammates can install; nothing documents ratings, reviews or install counts. Cursor's docs URLs redirected on 13 Dec 2026, so these must be tried hands-on. The 36 questions for Synopsys's Cursor admins now have draft answers (docs, plus one machine's setup; nothing tested in the UI) in docs/CURSOR_QUESTIONS.md. Verdict: enough for a one-week test with harmless skills, not for reviewed mode or a company launch.</p>
   <div class="grid2">
     <div class="panel"><h3>What Cursor gives us, per the sources</h3><div id="cursorCaps"></div></div>
     <div class="panel"><h3>Hands-on checks</h3><div id="cursorChecks"></div></div>
@@ -328,7 +328,7 @@ flowchart LR
 <script>
 {
 const SNAPSHOT='2026-12-13';
-const CAPS=[['Members publish to team marketplace','yes','Documented, default on'],['Admin can turn member publishing off','yes','Documented'],['Review before teammates see it','no','Not documented'],['Marketplace from our own GitHub repo','yes','Forum; GitHub only'],['Opt-in install by teammates','yes','Documented'],['Required install for a group','partial','Enterprise only'],['Ratings, reviews, install counts','no','Not documented'],['One marketplace across all Cursor teams','no','Feature request'],['Teams plan marketplaces','partial','1; Enterprise unlimited']];
+const CAPS=[['Team marketplace in use at Synopsys','yes','Cursor 3.32.4; Default marketplace has internal plugins'],['Members publish to team marketplace','yes','Docs, default on; not yet tested'],['Admin can turn member publishing off','yes','Documented'],['Review before teammates see it','no','Not documented'],['Marketplace imported from our Git repo','partial','Admin only; on-prem GitHub Enterprise not documented'],['Opt-in install by teammates','yes','Documented'],['Default Off / Default On / Required per plugin','yes','Docs; Required likely Enterprise'],['Per-request token data','partial','Admin API needs a key; personal view unverified'],['Ratings, reviews, install counts','no','Not documented'],['One marketplace across all Cursor teams','no','Feature request'],['Teams plan marketplaces','partial','1; Enterprise unlimited']];
 const CHECKS=[['C-01','Which Cursor plan do we have: Teams or Enterprise?'],['C-02','Admin: is there a Team Marketplace section in settings?'],['C-03','Admin: is "Allow Members to Publish" on?'],['C-04','Non-admin publishes a harmless test skill'],['C-05','A teammate installs it and it triggers'],['C-06','Edit and republish; teammate gets the update'],['C-07','Admin imports a GitHub repo as a marketplace'],['C-08','Any rating, review or install-count field?'],['C-09','Does the admin view show who published what?'],['C-10','Is Cursor approved for the data skills would touch?']];
 const FEATURES=[
 ['F01','preconditions.md: approved tool, token visibility, existing AI program, Git space','Preconditions','P0','planned','§9 P0 step 0'],
@@ -368,6 +368,8 @@ const DOCS=[
 const ISSUES=[
 ['ISS-19','Cursor documents no ratings, reviews or install counts: the catalog has to provide them','High','CURSOR_FEASIBILITY'],
 ['ISS-20','Member publishing to the Default marketplace has no review step, which conflicts with the playbook gate','High','ADR-004 mode A vs B'],
+['ISS-24','On-prem GitHub Enterprise Server is not a documented marketplace source; reviewed mode depends on it','High','CURSOR_QUESTIONS C1'],
+['ISS-25','Personal token view unverified; team token data needs a Cursor admin API key','High','CURSOR_QUESTIONS E4, E5'],
 ['ISS-21','Cursor docs URLs redirected to another domain on 13 Dec 2026; details unconfirmed until tried','Medium','CURSOR_FEASIBILITY'],
 ['ISS-22','No org-level marketplace: each Cursor team has its own','Medium','CURSOR_FEASIBILITY'],
 ['ISS-23','A company-wide ratings page cannot be this personal-account artifact; it must live on the company Git host or a Synopsys-owned Claude org','High','ADR-004'],

@@ -60,13 +60,19 @@ No archives yet — first phase in progress.
   artifacts: (next commit) docs/CURSOR_QUESTIONS.md
   next: P1-007
 
+- [P1-007b] 2026-12-14T04:00:00Z  status: done
+  what: Draft answers to all 36 Cursor questions recorded (internal IDs redacted); readiness verdict + one-week test plan
+  artifacts: (next commit) docs/CURSOR_QUESTIONS.md, docs/CURSOR_FEASIBILITY.md "Readiness", dashboard/index.html
+  next: P1-007
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
 ## Pending Steps
 <!-- Ordered. Strip top and move to In-Flight when starting. -->
 
-1. [P1-007] User + Cursor admin run the 10 hands-on checks (BLK-002); user picks mode A or B
+1. [P1-007] User runs days 1-2 of the test in docs/CURSOR_FEASIBILITY.md "Readiness" (publish, install, sync, unpublish, token view)
+1b. [P1-007c] Claude builds skill template, 3 Lane A skills, skillbook.py lint, catalog generator (on user go-ahead)
 2. [P1-008] Accept or revise ADR-004 from the results; playbook v0.7 replaces install script/packs with the Cursor marketplace
 3. [P1-009] Marketplace repo layout for Cursor import (plugin manifest + skills/), with branch protection and the §7a PR checklist
 4. [P1-010] skillbook.py lint for the marketplace repo (+ tests with a planted bad skill)

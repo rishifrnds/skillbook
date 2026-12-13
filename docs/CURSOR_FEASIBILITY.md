@@ -63,3 +63,32 @@ Use a harmless test skill for steps 4–6 (for example, "turn meeting notes into
 - Cursor 2.6 Team Marketplaces announcement and replies: https://forum.cursor.com/t/cursor-2-6-team-marketplaces-for-plugins/153484
 - Company-managed skills thread: https://forum.cursor.com/t/company-managed-skills/162881
 - Third-party summaries, lower authority: https://tryglen.com/blog/share-agent-skills-with-your-team , https://agentskillsmarketplace.dev/team-skills-registry/
+
+## Readiness after the draft answers (14 Dec 2026)
+
+Draft answers are in `docs/CURSOR_QUESTIONS.md`. They come from Cursor's docs and one machine's Cursor setup; nothing was tested in the UI.
+
+**Good enough to build and test a small pilot** with harmless Lane A skills (general work practice):
+- Cursor 3.32.4 is installed and a Default team marketplace is already in use, so the feature exists for us.
+- Member publishing is on by default per the docs, and installs are opt-in.
+- Ratings, reviews and per-skill counts don't exist in Cursor, as expected: the shared catalog is ours to build.
+
+**Not good enough yet for:**
+- **Reviewed mode (A):** depends on an admin importing our repo, and on-prem GitHub Enterprise Server is not documented as a source (C1).
+- **A company-wide launch:** plan tier (A1), audit of who published what (D5), and the data and content rules (F1, F2) are unknown.
+- **Token-saving claims:** per-request token visibility for individuals (E5) is unverified; team-level data needs an admin API key (E4).
+
+**Smallest test (one week):**
+
+| Day | Who | What | Answers |
+|---|---|---|---|
+| 1 | You, 30 min | Publish a harmless test skill from Customize → Skills; confirm it appears in the team marketplace | B3, D3 |
+| 1 | A teammate | Install it; check it triggers | B4, B5 |
+| 2 | You + teammate | Edit, "Sync changes", see whether the teammate gets the update and how | D2 |
+| 2 | You | Unpublish; see whether it disappears for the teammate | D4 |
+| 2 | You | Open your own usage view: are per-request tokens shown? | E5 |
+| 1–2 | Claude | Skill template, 3 Lane A skills, `skillbook.py lint`, catalog page generator with one issue per skill for ratings | — |
+| 3–7 | You + 3–5 colleagues | Publish the 3 skills, colleagues install and use them; run the paired token test on one skill if E5 works | value signal |
+| 7 | You | Ask the internal MCP-plugin curator (F3) and an admin about C1, A1, D5 | mode A vs B |
+
+Outcome: mode B (member publishing) proven or not in practice, the token-measurement path known, and the questions for admins narrowed to three.
