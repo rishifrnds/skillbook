@@ -1,33 +1,49 @@
 # REQ-F12 — `skillbook.py catalog`: the "check before you build" page with rating links
 
-Spec revision: 1 (2026-12-14). Source: `docs/PLAYBOOK.md` v0.6 §5 (Catalog), §8 roles, §10 Distribution; ADR-004 (Cursor marketplace installs; ratings and reviews live on the company Git host as one issue per skill); `docs/REUSE.md` (per-skill feedback URL template idea). Risk tier: **medium** (it publishes colleague-written text to everyone; a rendering flaw could inject links or HTML into a page people trust). Verification profile: A (deterministic software) + adversarial inputs.
+Spec revision: 3 (2026-12-14; after plan-review rounds 1–2). Rev 3 amendments at the end supersede earlier text. Source: `docs/PLAYBOOK.md` v0.6 §5, §10; ADR-004 (Cursor marketplace installs; ratings and reviews as one issue per skill on the company Git host; mode A requires GitHub); `docs/REUSE.md`. Risk tier: **medium** (publishes colleague-written text to everyone). Profile: A + adversarial inputs.
 
 ## Interface
 `python scripts/skillbook.py catalog [ROOT] [--repo-url URL] [--check]`
-- Builds `ROOT/CATALOG.md` from `skills/*/SKILL.md` frontmatter and `registry/*.yaml`, using the F05 parsers.
-- `--repo-url`: the HTTPS web address of the skills repo on the company Git host (e.g. `https://<host>/<org>/<repo>`). Used only to build per-skill feedback links. Must match `^https://[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[A-Za-z0-9._~-]{1,100}){1,6}$`; anything else is a usage error (exit 2). Without it, the page tells readers how to leave feedback by hand.
-- `--check`: write nothing; exit 0 if `CATALOG.md` equals what would be generated, 1 if it differs or is missing (for CI and reviewers).
-- Exit codes: 0 written or up to date; 1 lint has any ERROR (nothing written), `--check` mismatch, or any uncaught exception (fail closed); 2 usage error.
-- The catalog is built only from a repo that lints with 0 errors (F05). The only file ever written is `ROOT/CATALOG.md`, written atomically (temp file in ROOT, then replace).
+- Builds `ROOT/CATALOG.md` from `skills/*/SKILL.md` frontmatter and `registry/*.yaml`, through the same parsers and value normalisation as lint (registry values `.strip().lower()` for enums; frontmatter split by one shared helper).
+- Repo URL source: `--repo-url` if given, else `repo_url:` in `ROOT/skillbook.cfg` (flat `key: value`, parsed with the strict registry parser; only key allowed: `repo_url`), else none. Valid form: `^https://[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[A-Za-z0-9._~-]{1,100}){1,6}$` after removing one trailing `/`; anything else → exit 2. The links are **GitHub-form** (ADR-004 mode A); for other hosts leave the URL unset and the page shows the manual instruction.
+- `--check`: write nothing; exit 0 if `CATALOG.md` bytes equal what would be generated (same URL source), 1 if different or missing.
+- Exit codes: 0 written / up to date; 1 lint has any ERROR (nothing written), a catalog content refusal (F010), `--check` mismatch, write failure, or any uncaught exception; 2 usage error.
+- Only `ROOT/CATALOG.md` is written. Write procedure: refuse if `CATALOG.md` exists and is a link; create a temp file in ROOT with `O_CREAT|O_EXCL` and a random suffix, write UTF-8 with LF, `os.replace` onto `CATALOG.md`, and remove the temp file in `finally`. On `PermissionError` print "close CATALOG.md in other programs and retry" and exit 1.
+- `.gitattributes` contains `CATALOG.md text eol=lf` so Windows checkouts keep LF and `--check` stays byte-exact.
 
-## Page content (sub-requirements)
+## Page content
 | ID | Behaviour |
 |---|---|
-| F001 | Title, one-paragraph purpose, and a "Before you build a new skill" section: search this page, check near-duplicates with `lint`, improve an existing skill instead of forking. |
-| F002 | Summary line: number of skills, and the total estimated description tokens from F05 ("installing all N adds about T tokens to every session"). |
-| F003 | One table, rows sorted by (domain, name). Columns: Skill (link to `skills/<name>/SKILL.md`), What it is for (description), Domain, Owner, Verified (`tool, date` or `not yet`), Capabilities (`reads untrusted input` / `outbound: x` / `runs scripts|shell` or `none`), Feedback. |
-| F004 | Feedback column with `--repo-url`: two links — "rate or review" = `<repo>/issues/new?template=skill-feedback.md&title=skill%3A%20<name>&labels=skill-feedback` and "see reviews" = `<repo>/issues?q=label%3Askill-feedback+%22skill%3A+<name>%22`. Without: the text "open an issue titled `skill: <name>`". |
-| F005 | A domain index line with counts per domain. |
-| F006 | Ratings mechanism file: `.github/ISSUE_TEMPLATE/skill-feedback.md` (stars 1–5, "worked for me" yes/no, what you used it for, what to improve; reminder not to paste customer or confidential data). Committed once, not generated. **Confirm** the company Git host honours this template path. |
-| F007 | Escaping: every value taken from skills or registry is rendered as plain text. Backslash-escape Markdown specials `\ ` `` ` `` `* _ { } [ ] ( ) # + - . ! | < > ~` and `&`; never emit raw HTML; table cells contain no newline. |
-| F008 | Determinism: no timestamps or machine data; LF line endings; UTF-8; trailing newline; same input ⇒ byte-identical file on Windows and POSIX. |
-| F009 | Footer: "Generated by skillbook.py catalog (lint 1.0, rules 1). Do not edit by hand." |
+| F001 | Title; one-paragraph purpose; "Before you build a new skill": search this page (Ctrl+F), run `lint` (it flags near-duplicates), improve an existing skill by pull request instead of forking. Static sentence: "This page lists skills in this repo. Skills published straight from Cursor's UI are not listed here." |
+| F002 | Summary: N skills; total estimated description tokens from lint ("installing all N adds about T tokens of descriptions to every session; install only the ones you use"). |
+| F003 | One `## <domain>` section per domain present, domains sorted; each with a table of its skills sorted by name. Columns: Skill (link `skills/<name>/SKILL.md`), What it is for (full description), Owner, Verified (`<tool>, <date>` or `not yet`), Capabilities (comma list from: `reads untrusted input`, `outbound: <x>`, `runs <scripts|shell>`; else `none`), Feedback. |
+| F004 | With a repo URL, Feedback has two links: "rate or review" = `<repo>/issues/new?template=skill-feedback.md&title=skill%3A%20<name>`; "see reviews" = `<repo>/issues?q=is%3Aissue+in%3Atitle+%22skill%3A+<name>%22`. Without: text `open an issue titled "skill: <name>"`. Known limit: title search for `skill: a` also matches `skill: a-b`. |
+| F005 | Domain index line near the top: `domain (count)` links to each section anchor. |
+| F006 | `.github/ISSUE_TEMPLATE/skill-feedback.md`, committed once: front matter `name`, `about`, `title: "skill: "`, `labels: skill-feedback`; body: stars 1–5, worked for me yes/no, what you used it for, what to improve, reminder not to paste customer or confidential data. **Confirm**: the company GitHub honours the template and the `skill-feedback` label exists. |
+| F007 | Rendering safety: no link whose target differs from its visible text other than the links F003/F004 build; no raw HTML. Values from skills or registry are escaped with backslash for ``\ ` * _ [ ] < > | ~ &`` and whitespace runs collapse to one space. |
+| F008 | Determinism: no timestamps or machine data; LF; UTF-8 without BOM; one trailing newline; byte-identical on Windows and POSIX. |
+| F009 | Footer: `Generated by skillbook.py catalog (lint 1.0, rules 1). Do not edit by hand; run python scripts/skillbook.py catalog.` |
+| F010 | Content refusal (exit 1, nothing written, message names skill and field, never the value): description or owner contains `://`, `www.`, `@`, or `#` followed by a digit. Reason: GitHub/GitLab autolink these even when escaped. Fix advice: move links to `references/`. |
+
+## Workflow rule
+The PR that adds or changes a skill regenerates `CATALOG.md`; CI (or the reviewer) runs `catalog --check`; on a conflict, rebase and regenerate. Never hand-edit.
 
 ## Negative / boundary
-Lint errors (no write, exit 1, existing CATALOG.md untouched); empty `skills/` (valid page saying "no skills yet"); missing `registry/` (lint error → exit 1); description with every Markdown special; owner value with `|` and `[x](javascript:…)`; repo URL `http://…`, `javascript:…`, with query string, with spaces, with trailing slash (trailing slash removed then validated); `--check` on missing/stale/current file; `CATALOG.md` is a symlink (refuse, exit 1, not followed); ROOT read-only (exit 1, error message).
+Lint errors (exit 1; existing `CATALOG.md` byte-identical afterwards); empty `skills/` with or without `registry/` (lint has 0 errors → page says "No skills yet."); each F010 trigger in description and in owner; every escaped character in description and owner; repo URL cases: `http://`, `javascript:`, query string, spaces, userinfo `https://a@b`, trailing slash, 7 path segments; `skillbook.cfg` with an extra key (exit 2); `--check` on missing, stale and current file; `CATALOG.md` is a link (exit 1, not followed); temp file already present with the same name is impossible (random suffix) but a leftover `CATALOG.md.*.tmp` from a crash is ignored, not read.
 
 ## Exclusions
-No HTML page, no server, no star aggregation (the Git host's issues and reactions hold ratings; aggregation is a later requirement), no `verify`/`list-foreign` (dropped with the install script, ADR-004).
+No HTML page, no server, no rating aggregation, no `verify`/`list-foreign` (ADR-004), no non-GitHub link forms.
 
 ## Acceptance
-Directed tests per F001–F009; an independent parser in the tests reads the generated table back and must reproduce every (name, description, domain, owner, verified, capabilities) from the source files; golden file for the sample fixture with and without `--repo-url`; escaping property test with random strings of Markdown specials round-tripping through the parser; `--check` and atomic-write tests; lint-error and symlink refusal tests; the live repo's `CATALOG.md` is committed and `catalog --check` exits 0.
+Directed tests per F001–F010; independent reference parser in the tests (splits rows on unescaped `|`, unescapes) reproduces every field from the source files; invariant check that every cell has no unescaped active character and every row has exactly 6 cells; about 10 hand-derived CommonMark/GFM cases with expected HTML written from the CommonMark spec (output on the company host is a **Confirm**); escaping property test (seeds 1–200); goldens for the sample fixture with and without a repo URL; `--check` and write-procedure tests; `.gitattributes` line present; live `CATALOG.md` committed and `catalog --check` exits 0.
+
+## Rev 3 amendments (after round 2)
+1. **Every rendered free-text field** (description, owner, verified_tool, verified_date) is escaped and subject to F010. Additionally `verified_date` must match `\d{4}-\d{2}-\d{2}` and `verified_tool` `[A-Za-z0-9 ._-]{1,40}` when non-empty, else F010 refusal. F010 regex: `(?i)://|www\.|@|#[0-9]`. Whitespace collapse is `[ \t]+` → one space. (R2-01, R2-09)
+2. **Reference parser and invariant** are left-to-right scanners that consume `\x` as a pair (no lookbehind regex). Literal escape vectors in the tests: `\`→`\\`, `\\`→`\\\\`, `\|`→`\\\|`, `\*`→`\\\*`, `a\`→`a\\`, `|\`→`\|\\`. Property alphabet includes `\`, `|`, space and every escaped character; each seed also runs with `\` forced first and last. (R2-02)
+3. **Bijection**: names parsed from the page = `skills/` listing; F002 N = that count; F005 counts sum to N; index domains = `##` headings = source domains. Dedicated catalog fixture: ≥3 domains, names `a-b`, `a1`, `ab` in one domain with literal expected order, every capability value, one verified and one unverified skill. Named mutants (each killed by a named test): drop each escape character; drop each F010 alternative per field; drop last skill; drop a domain; reverse sort; skip lint gate; `--check` always 0; text-mode write; no finally-unlink; ignore cfg. (R2-03)
+4. **Link rule, executable**: every output line fully matches one of a fixed set of line patterns; the number of `](` equals N + D (+ 2N with a repo URL); each link target fully matches `skills/<name>/SKILL.md`, `#<domain>` or the two F004 forms. HTML-rendering cases become literal input → expected Markdown vectors; one manual render on the company host is a **Confirm**. (R2-04)
+5. **--check tests by subprocess on bytes**: correct file converted to CRLF, with BOM, missing final newline, extra newline → exit 1; generated with cfg URL then `--check --repo-url other` → 1; flag vs no flag → 1; lint error or F010 → 1; directory listing and bytes unchanged after `--check`; `CATALOG.md` as a directory → 1. (R2-05)
+6. **Goldens**: with `UPDATE_GOLDEN=1` a changed golden fails the test ("golden rewritten; review the diff, rerun"); R3.3/R3.4 checks also run on committed goldens. (R2-06)
+7. **Write tests**: Windows real PermissionError by holding `CATALOG.md` open; POSIX mocks `os.replace`; assert exit 1, message, unchanged bytes, no `CATALOG.md.*.tmp`. Link refusal via fake lstat. No `\r` in bytes written by a subprocess. (R2-07)
+8. `.gitignore` gains `CATALOG.md.*.tmp`, with a test. (R2-08)
+9. Malformed, linked or non-UTF-8 `skillbook.cfg`, and `--repo-url ""` → exit 2. (R2-09)

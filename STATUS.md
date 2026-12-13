@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T09:00:00Z_
+_Last updated: 2026-12-14T09:30:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T09:00:00Z_
 - Lock held: yes
 
 ## Right now
-REQ-F12 catalog: plan critique round 1 running (branch feat/F12-catalog).
+REQ-F12 catalog: rounds 1-2 applied (spec rev 3); round 3 running.
 
 ## Active step
 - Step ID: none (F05-006 done)
