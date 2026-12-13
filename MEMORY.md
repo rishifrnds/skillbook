@@ -22,7 +22,7 @@ No archives yet — first phase in progress.
 
 - [P1-001] 2026-12-13T16:40:19Z  status: done
   what: Init git, state system (STATE_RULES, MEMORY, STATUS, DECISIONS, BLOCKERS, archive/INDEX, pre-commit hook), CLAUDE.md, extracted research, project dashboard
-  artifacts: initial commit (see `git log --reverse | head`), CLAUDE.md, dashboard/index.html, research/skill-marketplace/
+  artifacts: bbef030, CLAUDE.md, dashboard/index.html, research/skill-marketplace/
   next: P1-002
 
 ## In-Flight Step

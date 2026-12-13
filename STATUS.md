@@ -8,16 +8,16 @@ _Last updated: 2026-12-13T16:46:00Z_
 - Lock held: yes
 
 ## Right now
-Making the initial commit of the state system, CLAUDE.md, research and dashboard.
+Waiting on the user for BLK-001 (name and business model).
 
 ## Active step
-- Step ID: P1-001
-- Sub-state: all files written; dashboard published and db queue declared; commit pending
+- Step ID: none (P1-001 done)
+- Sub-state: idle
 - Started: 2026-12-13T16:40:19Z
 
 ## Last commit
-- SHA: (none yet — first commit in progress)
-- Message: chore: init project state system
+- SHA: bbef030
+- Message: chore: init project state system, CLAUDE.md, research and dashboard
 - Time: 2026-12-13T16:46:00Z
 
 ## Next action (one step ahead)
