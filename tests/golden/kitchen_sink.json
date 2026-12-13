@@ -1,0 +1,69 @@
+{
+ "findings": [
+  {
+   "code": "F-PLACEHOLDER",
+   "level": "FLAG",
+   "line": 2,
+   "message": "owner or backup owner is a placeholder or the same person: backup_owner",
+   "path": "registry/s1.yaml"
+  },
+  {
+   "code": "E-BROAD",
+   "level": "ERROR",
+   "line": 3,
+   "message": "description uses a broad phrase that makes the skill trigger everywhere",
+   "path": "skills/s1/SKILL.md"
+  },
+  {
+   "code": "I-TOKENS",
+   "level": "INFO",
+   "line": 3,
+   "message": "estimated description tokens: about 7",
+   "path": "skills/s1/SKILL.md"
+  },
+  {
+   "code": "E-REGISTRY",
+   "level": "ERROR",
+   "line": 0,
+   "message": "registry file missing, orphaned or not .yaml: no registry/s2.yaml",
+   "path": "skills/s2"
+  },
+  {
+   "code": "I-TOKENS",
+   "level": "INFO",
+   "line": 3,
+   "message": "estimated description tokens: about 22",
+   "path": "skills/s2/SKILL.md"
+  },
+  {
+   "code": "F-EXEC",
+   "level": "FLAG",
+   "line": 1,
+   "message": "code execution or destructive command: 1 match(es)",
+   "path": "skills/s2/references/x.md"
+  },
+  {
+   "code": "F-NET",
+   "level": "FLAG",
+   "line": 1,
+   "message": "network command or library call: 1 match(es)",
+   "path": "skills/s2/references/x.md"
+  },
+  {
+   "code": "E-HIDDEN",
+   "level": "ERROR",
+   "line": 2,
+   "message": "hidden or control character: U+202E",
+   "path": "skills/s2/references/x.md"
+  }
+ ],
+ "rules_version": 1,
+ "summary": {
+  "description_tokens_total": 29,
+  "errors": 3,
+  "flags": 3,
+  "skills": 2
+ },
+ "tool_version": "1.0",
+ "version": 1
+}

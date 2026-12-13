@@ -70,6 +70,26 @@ No archives yet — first phase in progress.
   artifacts: (next commit) templates/, skills/, registry/
   next: REQ-F05 (lint) under project_execution_prompt.md
 
+- [F05-001] 2026-12-14T05:00:00Z  status: done
+  what: REQ-F05 lint: spec rev 3, reuse survey (docs/REUSE.md), plan v0 -> v1 after critique round 1 (12 findings accepted); sample fixtures cleaned
+  artifacts: (next commit) .engineering/requirements/F05/, docs/REUSE.md, skills/*/tests/example-input.md
+  next: F05-002 critique rounds 2-3
+
+- [F05-002] 2026-12-14T06:00:00Z  status: done
+  what: REQ-F05 critique rounds 2 and 3 (26 findings) applied; spec rev 5 frozen with verification contract; hidden-range generator; .gitattributes
+  artifacts: (next commit) .engineering/requirements/F05/{spec.md,plan-v2.md,review-ledger.md}, tooling/gen_hidden_ranges.py, .gitattributes
+  next: F05-003 implement lint
+
+- [F05-003] 2026-12-14T07:00:00Z  status: done
+  what: scripts/skillbook.py lint implemented; tests/test_lint.py 125 tests OK (23 s, 0 skips on Windows/Py3.12); mutation qualification 35/35 codes killed, unmutated 0 failures; defects D-01, D-02 fixed, test bug T-01 fixed
+  artifacts: (next commit) scripts/skillbook.py, tests/test_lint.py, tests/test_lint_mutation.py, tests/golden/, tests/fixtures/sample/, .engineering/requirements/F05/defects.md
+  next: F05-004 sign-off validator + independent audit
+
+- [F05-006] 2026-12-14T08:10:00Z  status: done
+  what: REQ-F05 lint signed off CONDITIONAL. Evidence: signoff.py 8/8 gates; python -m unittest tests.test_lint -> 178 OK, 0 skipped (Windows, Py 3.12.13); tests.test_lint_mutation -> 35/35 codes killed; independent audit PASS WITH FINDINGS, defects D-03..D-11 fixed. Pending: R2-04 Unicode data fixture (user OK to download), R3-05 Cursor confirm items, POSIX run.
+  artifacts: (this commit) .engineering/requirements/F05/evidence.json, execution.json, dashboard/index.html
+  next: merge feat/F05-skill-lint; next requirement = catalog generator
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

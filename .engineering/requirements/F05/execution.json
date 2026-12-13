@@ -1,0 +1,55 @@
+{
+  "requirement_id": "F05",
+  "title": "skillbook.py lint (pilot skill gate), incl. F06 token and duplicate checks",
+  "spec_revision": 5,
+  "spec_path": ".engineering/requirements/F05/spec.md",
+  "starting_git_revision": "398c267",
+  "branch": "feat/F05-skill-lint",
+  "risk_tier": "medium-high",
+  "verification_profiles": [
+    "A-deterministic",
+    "adversarial-inputs"
+  ],
+  "current_phase": "signed off: CONDITIONAL",
+  "completed_phases": [
+    "1 reconciliation",
+    "2 selection",
+    "3 manifest",
+    "4 specification",
+    "5 reuse (docs/REUSE.md)",
+    "6 plan v0",
+    "7 rounds 1-3 -> spec rev5 FROZEN, plan v1+v2, ledger 38 findings",
+    "8 verification contract frozen (spec 'Verification contract' + rev 5 amendments)",
+    "implementation",
+    "verification (178 tests, mutation 35/35)",
+    "qualification",
+    "defects D-01..D-11 fixed",
+    "deterministic sign-off validator",
+    "independent audit: PASS WITH FINDINGS -> fixed",
+    "dashboard update"
+  ],
+  "outstanding_phases": [
+    "R2-04 Unicode data fixture (needs user OK to download)",
+    "R3-05 Cursor layout/frontmatter confirm + UI-created skill linted",
+    "POSIX run of the suite (F012c verified on Windows only)"
+  ],
+  "agents": {
+    "reuse_explorer": "done",
+    "critic_round1": "done (12)",
+    "critic_round2": "done (13)",
+    "critic_round3": "done (13)"
+  },
+  "verification_results": {
+    "tests": 178,
+    "skipped": 0,
+    "mutation": "35/35 killed",
+    "python": "3.12.13",
+    "platform": "Windows"
+  },
+  "open_defects": [],
+  "blockers": [
+    "R3-05 Cursor layout/frontmatter confirm items pending user"
+  ],
+  "signoff_status": "CONDITIONAL (engineering sign-off; pending items outside approval)",
+  "next_action": "Next requirement by priority: catalog generator (CATALOG.md + per-skill rating link)"
+}

@@ -1,0 +1,56 @@
+{
+ "gates": [
+  {
+   "detail": "",
+   "gate": "spec frozen at rev 5",
+   "pass": true
+  },
+  {
+   "detail": "178 tests, 0 skipped",
+   "gate": "directed/negative/boundary/property/oracle/determinism/perf suite",
+   "pass": true
+  },
+  {
+   "detail": "",
+   "gate": "mutation qualification (every code killed)",
+   "pass": true
+  },
+  {
+   "detail": "",
+   "gate": "frozen sample: exit 0, 0 errors, 13 flags",
+   "pass": true
+  },
+  {
+   "detail": "summary: 0 errors, 13 flags, 3 skills (lint 1.0, rules 1)",
+   "gate": "live skills/: exit 0",
+   "pass": true
+  },
+  {
+   "detail": "",
+   "gate": "review ledger: every finding dispositioned (38 findings)",
+   "pass": true
+  },
+  {
+   "detail": "",
+   "gate": "no open defects",
+   "pass": true
+  },
+  {
+   "detail": "",
+   "gate": "evidence matches committed code (scripts/, tests/ clean)",
+   "pass": true
+  }
+ ],
+ "hashes": {
+  "scripts/skillbook.py": "718ccb7287f96ba3",
+  "tests/test_lint.py": "8a5bb4b5c8d1b0e1",
+  "tests/test_lint_mutation.py": "491c7c6e13477a5a"
+ },
+ "pending_outside_approval": [
+  "R2-04: Runtime unicodedata categories as oracle + reviewed DI list; committed Unicode data excerpt pending user OK to download",
+  "R3-05: Confirm items (a)-(c); UI-created skill acceptance"
+ ],
+ "python": "3.12.13",
+ "requirement": "F05",
+ "verdict": "CONDITIONAL"
+}

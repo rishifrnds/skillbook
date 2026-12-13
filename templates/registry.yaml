@@ -2,7 +2,7 @@
 owner: your-name
 backup_owner: colleague-name
 domain: writing
-# domain is one of: writing, code-review, scripting, data-analysis, it-admin, public-engineering
+# domain is one of: writing, code-review, scripting, data-analysis, it-and-admin, public-engineering
 reads_untrusted_input: no
 # yes if the skill reads logs, PR text, third-party code or web pages
 touches_private_data: none

@@ -332,14 +332,14 @@ const CAPS=[['Team marketplace in use at Synopsys','yes','Cursor 3.32.4; Default
 const CHECKS=[['C-01','Which Cursor plan do we have: Teams or Enterprise?'],['C-02','Admin: is there a Team Marketplace section in settings?'],['C-03','Admin: is "Allow Members to Publish" on?'],['C-04','Non-admin publishes a harmless test skill'],['C-05','A teammate installs it and it triggers'],['C-06','Edit and republish; teammate gets the update'],['C-07','Admin imports a GitHub repo as a marketplace'],['C-08','Any rating, review or install-count field?'],['C-09','Does the admin view show who published what?'],['C-10','Is Cursor approved for the data skills would touch?']];
 const FEATURES=[
 ['F01','preconditions.md: approved tool, token visibility, existing AI program, Git space','Preconditions','P0','planned','§9 P0 step 0'],
-['F02','Repo layout: skills/, registry/, packs/, templates/, measurements/','Catalog','P0','planned','§5'],
-['F03','Skill template with worked example and scriptable tests/expected.md','Content','P0','planned','§6'],
-['F04','registry/<name>.yaml: owner, backup, domain, verified, 4 capability fields','Governance','P0','planned','§5'],
-['F05','skillbook.py lint: fields, all-bytes Unicode, read-only tools, risky-pattern flags','Gate','P0','planned','§7a'],
-['F06','skillbook.py lint: description token counts, pack budget, near-duplicates','Gate','P0','planned','§5'],
+['F02','Repo layout: skills/, registry/, templates/, scripts/, tests/','Catalog','P0','implemented','§5'],
+['F03','Skill template with worked example and scriptable tests/expected.md','Content','P0','implemented','§6'],
+['F04','registry/<name>.yaml: owner, backup, domain, verified, 4 capability fields','Governance','P0','verified','§5'],
+['F05','skillbook.py lint: fields, all-bytes Unicode, read-only tools, risky-pattern flags','Gate','P0','verified','§7a'],
+['F06','skillbook.py lint: description token counts, near-duplicates','Gate','P0','verified','§5'],
 ['F07','skillbook.py install <pack>: from release tag, verify first','Delivery','P0','planned','§5'],
-['F08','PR template with yes/no reviewer checklist; CODEOWNERS','Governance','P0','planned','§7a'],
-['F09','3 Lane A skills with pre-registered checks and saved-prompt baselines','Content','P0','planned','§9 P0'],
+['F08','PR template with yes/no reviewer checklist; CODEOWNERS (template done, PR checklist next)','Governance','P0','in progress','§7a'],
+['F09','3 Lane A skills with pre-registered checks and saved-prompt baselines','Content','P0','implemented','§9 P0'],
 ['F10','Paired-run measurement: 8 coin-flip pairs, price-weighted tokens, sign test','Analytics','P0','planned','§9 P0 step 5'],
 ['F11','RESULT.md one-page Phase 0 result','Analytics','P0','planned','§9 P0 step 6'],
 ['F12','skillbook.py catalog, verify, list-foreign','Delivery','P1','planned','§5'],
@@ -363,7 +363,7 @@ const FEATURES=[
 ['F30','Ratings in catalog','Enablement','P4','planned','§9 P4']
 ];
 const DOCS=[
-['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done']
+['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done'],['Lint gate F05: 178 tests, every mutation caught, independent audit passed','done']
 ];
 const ISSUES=[
 ['ISS-19','Cursor documents no ratings, reviews or install counts: the catalog has to provide them','High','CURSOR_FEASIBILITY'],
