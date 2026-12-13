@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T05:00:00Z_
+_Last updated: 2026-12-14T06:00:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T05:00:00Z_
 - Lock held: yes
 
 ## Right now
-REQ-F05 lint: plan critique round 2 running (branch feat/F05-skill-lint).
+REQ-F05 lint: spec rev 5 frozen; implementing scripts/skillbook.py (branch feat/F05-skill-lint).
 
 ## Active step
 - Step ID: none (P1-006 done)

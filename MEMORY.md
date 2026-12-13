@@ -75,6 +75,11 @@ No archives yet — first phase in progress.
   artifacts: (next commit) .engineering/requirements/F05/, docs/REUSE.md, skills/*/tests/example-input.md
   next: F05-002 critique rounds 2-3
 
+- [F05-002] 2026-12-14T06:00:00Z  status: done
+  what: REQ-F05 critique rounds 2 and 3 (26 findings) applied; spec rev 5 frozen with verification contract; hidden-range generator; .gitattributes
+  artifacts: (next commit) .engineering/requirements/F05/{spec.md,plan-v2.md,review-ledger.md}, tooling/gen_hidden_ranges.py, .gitattributes
+  next: F05-003 implement lint
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
