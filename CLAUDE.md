@@ -68,7 +68,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 # Project: skillbook
 
-A vendor-neutral, Git-backed, scanned catalog of AI skills ("Skill Hub" in the research): employees publish plain `SKILL.md` skills, an automated gate plus human review approves them, and colleagues install them into whatever agent they use (Claude Code, Cursor, Copilot, Codex, ChatGPT, Gemini).
+An internal Synopsys program (ADR-003, nothing monetized): employees write, share and improve AI skills (plain `SKILL.md` in a company Git repo, checked and reviewed) to raise productivity and cut token cost per task company-wide.
 
 ## State system (mandatory)
 Follow the state management system defined in STATE_RULES.md — read it before any code-modifying action.
@@ -77,15 +77,18 @@ Follow the state management system defined in STATE_RULES.md — read it before 
 - Remote: `origin` = https://github.com/rishifrnds/skillbook. Pull with rebase before each commit once the remote has commits. Do not push without the user's OK.
 
 ## Requirements live here
-- `research/skill-marketplace/PLAYBOOK.md` — the spec (architecture §4, gate §5, roles §6, phases §7, metrics §9).
+- `docs/PLAYBOOK.md` — **the spec** (v0.6, three review rounds; reviews in `docs/reviews/`). Lanes §3, architecture §5, gate §7a, incidents §7c, rollout §9, metrics §11.
+- `research/skill-marketplace/PLAYBOOK.md` — generic v0.2 background only; superseded where they differ.
 - `research/skill-marketplace/LANDING_PAGE.md`, `VIDEOS.md` — launch copy and video scripts.
 - `research/skill-marketplace/research/` — evidence (E01–E40), competitors CSV. Vendor claims are unverified; say so when you cite them.
 
 ## Non-negotiables from the spec
 - Skill payload stays a plain Agent Skills folder; governance metadata stays outside it (ADR-001).
-- Gate checks fail closed. Scanners are evidence, never approval. Approval binds to the payload SHA-256.
+- Skill instructions are treated as code (PLAYBOOK §7a). Scanners flag; the reviewer checklist decides.
 - No confidential data, secrets, customer names or internal URLs in seed skills or tests.
 - Phase 0/1 needs no admin rights: no new SaaS, no OAuth app registration, no server.
+- Only Lane A subjects (general work practice) until Lane B is approved in writing; never EDA product flows, customer, foundry or export-controlled content (PLAYBOOK §3).
+- Never invent Synopsys internal facts (tools, IdP, policies); mark them **Confirm**.
 
 ## Dashboard
 - Live page: see `dashboard/README.md` for the artifact URL and slug. Source: `dashboard/index.html`.

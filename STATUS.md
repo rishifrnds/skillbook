@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-13T17:20:00Z_
+_Last updated: 2026-12-13T17:10:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,11 +8,11 @@ _Last updated: 2026-12-13T17:20:00Z_
 - Lock held: yes
 
 ## Right now
-Running playbook review round 3.
+Waiting for the user to review docs/PLAYBOOK.md v0.6.
 
 ## Active step
-- Step ID: P1-004
-- Sub-state: v0.5 written; round 3 critique running
+- Step ID: none (P1-005 done)
+- Sub-state: idle
 - Started: 2026-12-13T16:40:19Z
 
 ## Last commit
@@ -21,7 +21,7 @@ Running playbook review round 3.
 - Time: 2026-12-13T16:46:00Z
 
 ## Next action (one step ahead)
-Get the user's choice on name and business model (BLK-001), record it as ADR-003, and stop when MEMORY.md logs P1-002 done.
+Get the user's sign-off or change list on docs/PLAYBOOK.md v0.6; stop when MEMORY.md logs P1-006 done.
 
 ## If I crash right now, resume by:
 Run `git status`; if files are uncommitted, commit them as "chore: init project state system". The dashboard is already published (dashboard/README.md has the slug); do not republish it. Then read the dashboard request queue and start P1-002.

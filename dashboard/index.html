@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillbook control room</title>
-<meta name="claude:search" content="Project control room for skillbook, a vendor-neutral catalog of AI agent skills. Shows every planned feature with implemented and verified state, open issues, roadmap, architecture and lifecycle diagrams, competitor matrix and go-to-market work for social, distribution, analytics, marketing and sales. Each item has a button that queues a work request for Claude. Looks like a newspaper graphics page with tables, bar charts and flow diagrams.">
+<meta name="claude:search" content="Project control room for skillbook, an internal program for sharing AI agent skills to raise productivity and token efficiency. Shows every planned feature with implemented and verified state, open questions, roadmap, architecture and lifecycle diagrams, options to adopt instead of build, and internal launch work for comms, distribution, analytics, enablement and stakeholder buy-in. Each item has a button that queues a work request for Claude. Looks like a newspaper graphics page with tables, bar charts and flow diagrams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -70,12 +70,12 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <nav aria-label="Sections">
-  <a href="#top">Overview</a><a href="#roadmap">Roadmap</a><a href="#features">Features</a><a href="#arch">Architecture</a><a href="#flow">Lifecycle</a><a href="#tree">Product tree</a><a href="#issues">Issues</a><a href="#gtm">Internal launch</a><a href="#market">Competitors</a><a href="#metrics">Targets</a><a href="#queue">Request queue</a>
+  <a href="#top">Overview</a><a href="#roadmap">Roadmap</a><a href="#features">Features</a><a href="#review">Review loop</a><a href="#arch">Architecture</a><a href="#flow">Lifecycle</a><a href="#tree">Product tree</a><a href="#issues">Issues</a><a href="#gtm">Internal launch</a><a href="#market">Options</a><a href="#metrics">Targets</a><a href="#queue">Request queue</a>
 </nav>
 <main>
 <section id="top">
-  <h1>Research is done; the product is not built yet</h1>
-  <p class="lede">skillbook is a vendor-neutral catalog of AI skills: plain <code>SKILL.md</code> in your own Git, scanned and human-reviewed, installable into any agent. Eight research and planning deliverables are finished. None of the product features is implemented, so nothing is verified and there are no code bugs yet. The open items are research conflicts and one decision about the name and business model.</p>
+  <h1>The Synopsys pilot plan is reviewed; nothing is built yet</h1>
+  <p class="lede">skillbook is an internal Synopsys program: employees write, share and improve AI skills (plain <code>SKILL.md</code> in a company Git repo, checked and reviewed) so the whole company works faster and spends fewer tokens. Nothing is sold. The playbook has been through three critique-and-revise rounds. No feature is built yet, so nothing is verified and there are no code bugs. The open items are questions only Synopsys IT, security, legal, trade compliance and privacy can answer.</p>
   <div class="kpis" id="kpis"></div>
   <div class="hero">
     <div class="panel">
@@ -95,7 +95,7 @@ dialog::backdrop{background:#0008}
 
 <section id="roadmap">
   <h2>Roadmap: four weeks to the first stop/go test</h2>
-  <p class="note">Phase lengths come from the playbook §7. Start dates are proposed from today (13 Dec 2026) and depend on how fast IT, security and legal answer the open questions.</p>
+  <p class="note">Phase lengths come from docs/PLAYBOOK.md §9. Start dates are proposed from today (13 Dec 2026) and depend on how fast IT, security and legal answer the open questions.</p>
   <div class="mm"><pre class="mermaid">
 gantt
   dateFormat YYYY-MM-DD
@@ -129,71 +129,73 @@ gantt
   <p class="note" id="featCount"></p>
 </section>
 
+<section id="review">
+  <h2>Playbook review loop: three critics, 36 findings, all addressed</h2>
+  <p class="note">Each round an independent critic reviewed the current draft through one lens; every finding was fixed in the next version. Details in docs/reviews/.</p>
+  <div class="grid2">
+    <div class="panel"><h3>Findings by round and severity</h3><div class="bars" id="revBars"></div>
+      <div class="legend"><span><i style="background:var(--claret)"></i>High</span><span><i style="background:var(--gold)"></i>Medium</span><span><i style="background:var(--line)"></i>Low</span></div></div>
+    <div class="panel" id="revList"></div>
+  </div>
+</section>
+
 <section id="arch">
-  <h2>Architecture: Git is the source of truth, the hub owns trust</h2>
-  <p class="note">Reference design from the playbook §4. Teal blocks are in Phase 0–1 scope; the rest arrive in Phase 3.</p>
+  <h2>Architecture: one Git repo for the pilot, a platform only if it passes</h2>
+  <p class="note">From docs/PLAYBOOK.md §5. Teal is the Phase 0-1 pilot with no servers; outlined boxes come in Phase 3.</p>
   <div class="mm"><pre class="mermaid">
 flowchart LR
-  IdP[Corporate IdP<br/>OIDC / SAML, SCIM]:::p3
-  A[Author: PR or upload]:::p1 --> SUB[Submission API]:::p3
-  A --> GIT[(Git repo<br/>protected main, CODEOWNERS)]:::p1
-  SUB --> GIT
-  GIT --> GATE[Scan gate<br/>fail closed + advisory]:::p1
-  GATE --> REV[Human review<br/>domain + security, hash-bound]:::p1
-  REV --> APP[Publisher approval]:::p1
-  APP --> ART[(Signed artifact<br/>content-addressed)]:::p3
-  ART --> REG[(Registry<br/>versions, owners, visibility)]:::p3
-  APP --> IDX[.well-known index.json]:::p1
-  REG --> IDX
-  REG --> PORTAL[Portal: search, rate]:::p3
-  IDX --> CLI[CLI: verify hash, install]:::p1
-  REG --> MCP[MCP server]:::p3
-  CLI --> IDE[Agent folders<br/>.claude/skills, .agents/skills]:::p1
-  PORTAL --> FB[Ratings, issues, edits]:::p3
-  FB --> A
-  REG --> AUD[(Audit + analytics)]:::p3
-  IdP --> PORTAL
-  IdP --> CLI
+  A[Author writes skill<br/>from template]:::p1 --> PR[Pull request]:::p1
+  PR --> L[skillbook.py lint + secret scan<br/>CI or reviewer-run]:::p1
+  L --> C[Reviewer checklist<br/>lanes, capabilities]:::p1
+  C --> M[(Protected main<br/>skills/ + registry/)]:::p1
+  M --> CAT[CATALOG.md]:::p1
+  M --> TAG[Release tag]:::p1
+  TAG --> INS[skillbook.py install pack<br/>verify first]:::p1
+  PK[packs/starter.txt]:::p1 --> INS
+  INS --> T[AI tool skills folder]:::p1
+  REV[revoked.txt]:::p1 --> INS
+  T --> PF[Anonymous pulse form]:::p1
+  T --> MS[measurements/pairs.csv]:::p1
+  M -.-> DB[(Registry database)]:::p3
+  DB -.-> PORT[SSO portal<br/>IdP-group visibility]:::p3
+  DB -.-> CLI[Install CLI]:::p3
+  DB -.-> TEL[Aggregate telemetry]:::p3
+  DB -.-> MCP[MCP server]:::p3
   classDef p1 fill:#0d7680,stroke:#0d7680,color:#fff
   classDef p3 fill:#fff4f0,stroke:#990f3d,color:#1a1817
   </pre></div>
 </section>
 
 <section id="flow">
-  <h2>Skill lifecycle: nothing reaches a colleague without two people</h2>
+  <h2>Skill lifecycle and the pilot gate: instructions are treated as code</h2>
   <div class="grid2">
     <div class="mm"><pre class="mermaid">
 stateDiagram-v2
   direction LR
   [*] --> draft
-  draft --> submitted
-  submitted --> scanned
-  scanned --> draft: required check fails
-  scanned --> in_review
-  in_review --> draft: changes requested
-  in_review --> approved: domain + security OK
-  approved --> published: publisher signs hash
-  published --> deprecated
-  published --> quarantined
-  quarantined --> revoked
-  published --> submitted: new version
+  draft --> pr_open
+  pr_open --> draft: check or checklist fails
+  pr_open --> approved: reviewer, not the author
+  approved --> published: merge to main
+  published --> pr_open: new version
+  published --> deprecated: owner gone 30 days
+  published --> revoked: incident
+  revoked --> [*]: removed by install --verify
     </pre></div>
     <div class="mm"><pre class="mermaid">
 flowchart TD
-  S[Submitted skill] --> L{Structure lint}
+  S[Pull request] --> L{skillbook.py lint: fields, Unicode, tools, token budget}
   L -- fail --> X[Blocked, author told why]
-  L --> SE{Secrets and PII}
+  L --> SE{Secret scan}
   SE -- fail --> X
-  SE --> D{Dangerous commands, binaries}
-  D -- fail --> X
-  D --> PI{Prompt injection, hidden Unicode}
-  PI -- fail --> X
-  PI --> T{Declared tools match content}
-  T -- fail --> X
-  T --> LIC{Licence and IP}
-  LIC -- fail --> X
-  LIC --> ADV[Advisory: duplicates, risk score, evals, drift]
-  ADV --> H[Human review]
+  SE --> F[Risky-pattern flags for reviewer]
+  F --> AL{In Lane A, or Lane B once opened?}
+  AL -- no or unsure --> X
+  AL --> CAP{Capability rule holds?}
+  CAP -- no --> X
+  CAP --> CK{Every checklist item yes?}
+  CK -- no or unsure --> X
+  CK --> MG[Merge = published]
     </pre></div>
   </div>
 </section>
@@ -204,8 +206,9 @@ flowchart TD
   <div class="mm"><pre class="mermaid">
 mindmap
   root((skillbook))
-    Research done
-      PLAYBOOK v0.2
+    Plan done
+      Synopsys PLAYBOOK, 3 review rounds
+      Generic PLAYBOOK v0.2
       Own findings
       Scrapy findings + 40 evidence items
       Competitors CSV, 34 options
@@ -216,14 +219,18 @@ mindmap
       MEMORY / STATUS / DECISIONS / BLOCKERS
       Pre-commit hook
       This dashboard
-    Product to build
-      skills/ seed content
-      tools/gate
-      catalog generator
-      index.json
-      CLI
-      CI workflow
-      Portal + registry
+    Pilot to build
+      preconditions.md
+      skills/ + registry/ + packs/
+      templates/skill
+      skillbook.py
+      CATALOG.md
+      measurements/pairs.csv
+      RESULT.md
+    Platform, Phase 3
+      SSO portal
+      Registry database
+      Telemetry
       MCP server
     Internal launch to do
       Comms
@@ -257,17 +264,17 @@ flowchart LR
 </section>
 
 <section id="market">
-  <h2>Competitors: nobody is neutral, governed and feedback-rich at once</h2>
-  <p class="note">From research/scrapy/COMPETITORS.csv. Vendor claims, not tested hands-on. Y yes · P partial · – no · ? unknown.</p>
+  <h2>Use something that exists instead of building?</h2>
+  <p class="note">Phase 3 options from research/scrapy/COMPETITORS.csv. If Synopsys already runs one of these, the playbook says to adopt it rather than build. Vendor claims, not tested hands-on. Y yes · P partial · – no · ? unknown.</p>
   <div class="scroll"><table><thead><tr><th>Option</th><th>Vendor-neutral</th><th>Self-host</th><th>SSO</th><th>Approval gate</th><th>Ratings</th><th>Versioning</th></tr></thead><tbody id="compRows"></tbody></table></div>
 </section>
 
 <section id="metrics">
   <h2>Targets the pilot has to hit</h2>
-  <p class="note">From the playbook §1 Phase 1 stop/go and §9. Current values are zero because no pilot has run.</p>
+  <p class="note">From docs/PLAYBOOK.md §9 and §11. A skill passes the token test when it uses fewer tokens in at least 7 of 8 paired runs. Current values are zero because no pilot has run.</p>
   <div class="grid2">
     <div class="panel"><h3>Pilot stop/go (end of week 4)</h3><div class="bars" id="goBars"></div></div>
-    <div class="panel"><h3>Pilot targets (week 6)</h3><div class="bars" id="tgtBars"></div></div>
+    <div class="panel"><h3>Phase 0 and pilot build targets</h3><div class="bars" id="tgtBars"></div></div>
   </div>
 </section>
 
@@ -300,47 +307,47 @@ flowchart LR
 {
 const SNAPSHOT='2026-12-13';
 const FEATURES=[
-['F01','preconditions.md: approved tool, existing AI program, Git space confirmed','Preconditions','P0','planned','§9 P0 step 0'],
-['F02','Repo layout: skills/, registry/, templates/, scripts/, measurements/','Catalog','P0','planned','§5'],
-['F03','Skill template with worked example and tests/expected.md','Content','P0','planned','§6'],
-['F04','5 personal seed skills from repeated work','Content','P0','planned','§9 P0'],
-['F05','registry/<name>.yaml schema (owner, domain, data class, site restriction)','Governance','P0','planned','§5, ADR-001'],
-['F06','lint.py: frontmatter, sizes, layout, registry, hidden Unicode','Gate','P0','planned','§7a'],
-['F07','Approved secret scan wired into pre-commit or CI','Gate','P0','planned','§7a'],
-['F08','build_catalog.py writes CATALOG.md','Catalog','P0','planned','§5'],
-['F09','install.sh / install.ps1 copy script','Delivery','P0','planned','§5'],
-['F10','INSTALL.md matrix: tool, Agent Skills support, paths, verified date','Delivery','P0','planned','§5'],
-['F11','Measurement protocol: baseline vs with-skill runs, measurements/*.csv','Analytics','P0','planned','§9 P0 step 4'],
-['F12','PR template with reviewer data checklist; CODEOWNERS','Governance','P1','planned','§7a'],
-['F13','CI runs the pilot gate on every PR (or pre-commit fallback)','Gate','P1','planned','§7a'],
-['F14','15-20 seed skills written by co-authors in week 0','Content','P1','planned','§9 P1 step 3'],
-['F15','CONTRIBUTING.md one-page author guide + recorded session','Enablement','P1','planned','§9 P1 step 4'],
-['F16','Weekly pulse form and stop/go report','Analytics','P1','planned','§9 P1 step 6'],
-['F17','incident issue label and response route','Governance','P1','planned','§9 P1 step 5'],
-['F18','Phase 2 sign-off package','Governance','P2','planned','§9 P2'],
-['F19','SSO portal with search and skill pages','Catalog','P3','planned','§5 P3'],
-['F20','Registry database importing registry/*.yaml','Catalog','P3','planned','§5 P3'],
-['F21','Review queue, approval bound to content hash','Governance','P3','planned','§7b'],
-['F22','Platform gate: injection, dangerous commands, declared tools, licence','Gate','P3','planned','§7b'],
-['F23','Install CLI with hash check and update','Delivery','P3','planned','§5 P3'],
-['F24','Install and use telemetry, token reporting (if approved)','Analytics','P3','planned','§11'],
-['F25','Deprecate, quarantine, revoke','Governance','P3','planned','§7b'],
-['F26','MCP server so agents can search and load skills','Delivery','P3','planned','§5 P3'],
-['F27','Starter packs per role','Catalog','P4','planned','§9 P4'],
-['F28','Domain filters and BU champion curation','Catalog','P4','planned','§9 P4'],
-['F29','Ratings and suggest-an-edit','Enablement','P4','planned','§10'],
-['F30','Quarterly hygiene report (unused 90 days, rating < 3)','Governance','P4','planned','§9 P4'],
-['F31','With-vs-without eval harness per skill','Analytics','Later','planned','§7b']
+['F01','preconditions.md: approved tool, token visibility, existing AI program, Git space','Preconditions','P0','planned','§9 P0 step 0'],
+['F02','Repo layout: skills/, registry/, packs/, templates/, measurements/','Catalog','P0','planned','§5'],
+['F03','Skill template with worked example and scriptable tests/expected.md','Content','P0','planned','§6'],
+['F04','registry/<name>.yaml: owner, backup, domain, verified, 4 capability fields','Governance','P0','planned','§5'],
+['F05','skillbook.py lint: fields, all-bytes Unicode, read-only tools, risky-pattern flags','Gate','P0','planned','§7a'],
+['F06','skillbook.py lint: description token counts, pack budget, near-duplicates','Gate','P0','planned','§5'],
+['F07','skillbook.py install <pack>: from release tag, verify first','Delivery','P0','planned','§5'],
+['F08','PR template with yes/no reviewer checklist; CODEOWNERS','Governance','P0','planned','§7a'],
+['F09','3 Lane A skills with pre-registered checks and saved-prompt baselines','Content','P0','planned','§9 P0'],
+['F10','Paired-run measurement: 8 coin-flip pairs, price-weighted tokens, sign test','Analytics','P0','planned','§9 P0 step 5'],
+['F11','RESULT.md one-page Phase 0 result','Analytics','P0','planned','§9 P0 step 6'],
+['F12','skillbook.py catalog, verify, list-foreign','Delivery','P1','planned','§5'],
+['F13','INSTALL.md matrix incl. "shows token usage?" per tool','Delivery','P1','planned','§5'],
+['F14','Approved secret scanner as CI check or reviewer-run','Gate','P1','planned','§7a'],
+['F15','Protected repo, CODEOWNERS = co-authors + security contact','Governance','P1','planned','§7a item 4'],
+['F16','15-20 seed skills in open lanes; packs/starter.txt (max 6)','Content','P1','planned','§9 P1 step 4'],
+['F17','CONTRIBUTING.md, CATALOG.md, recorded authoring session','Enablement','P1','planned','§9 P1 step 5'],
+['F18','Co-authors measure 3 more skills they did not write','Analytics','P1','planned','§9 P1 step 7'],
+['F19','Anonymous pulse form, team totals only, privacy-approved','Analytics','P1','planned','§9 P1 step 8'],
+['F20','incident label, revoked.txt release, purge route','Governance','P1','planned','§7c'],
+['F21','Stop/go report at week 4','Governance','P1','planned','§9 P1 step 9'],
+['F22','Phase 2 sign-off package incl. product-flow and Lane B asks','Governance','P2','planned','§9 P2'],
+['F23','SSO portal, IdP-group visibility','Catalog','P3','planned','§5 P3'],
+['F24','Registry database importing registry/ and packs/','Catalog','P3','planned','§5 P3'],
+['F25','Review queue, approval bound to content hash','Governance','P3','planned','§7b'],
+['F26','Aggregate telemetry and net-tokens-per-month estimate','Analytics','P3','planned','§11'],
+['F27','MCP server and IDE integration','Delivery','P3','planned','§5 P3'],
+['F28','BU packs curated by champions within budget','Catalog','P4','planned','§9 P4'],
+['F29','Quarterly hygiene report','Governance','P4','planned','§9 P4'],
+['F30','Ratings in catalog','Enablement','P4','planned','§9 P4']
 ];
 const DOCS=[
-['Own web research','done'],['Scrapy research, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['PLAYBOOK v0.2 spec','done'],['Landing page copy','done'],['Three video scripts (not rendered)','done'],['State system and CLAUDE.md','done'],['This dashboard','done']
+['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done']
 ];
 const ISSUES=[
 ['ISS-12','Which AI tools are approved at Synopsys is not confirmed; it decides install targets','High','PLAYBOOK §3'],
 ['ISS-13','Internal Git host and IdP not confirmed','High','PLAYBOOK §3'],
 ['ISS-14','No written rule yet for customer design data and customer-confidential content in skills','High','PLAYBOOK §3'],
 ['ISS-15','Export-control treatment of EDA know-how in skills not confirmed','High','PLAYBOOK §3'],
-['ISS-16','Tokens per task cannot be measured until we know what usage data the AI tools expose','High','PLAYBOOK §11'],
+['ISS-16','Which approved tools show per-session token usage is unknown; without it no token claim is possible','High','PLAYBOOK §3 row 1'],
+['ISS-18','Lane B question (public-standards engineering skills) not yet sent to trade compliance and security','High','PLAYBOOK §3'],
 ['ISS-17','IP ownership and recognition of authors need legal and HR agreement','Medium','PLAYBOOK §3'],
 ['ISS-02','Can Claude org members publish? Own research says no, Scrapy says "Requires review" mode allows submission','Medium','research PLAYBOOK §3b'],
 ['ISS-04','Pilot exit criteria conflict in v0.2: 15 vs 20 skills, 60% installed vs 30% weekly','Low','research PLAYBOOK §7, §9'],
@@ -358,16 +365,16 @@ Comms:[
 ['L-C5','Short newsletter item each month with adoption numbers']],
 Distribution:[
 ['L-D1','Internal Git repo with skills/, CODEOWNERS and the CI gate'],
-['L-D2','One-line install that works with each approved AI tool'],
+['L-D2','skillbook.py install <pack> for each approved AI tool'],
 ['L-D3','Generated catalog page on an already-approved internal host'],
-['L-D4','.well-known index so the install command can find skills'],
+['L-D4','Pack description-token budget set from Phase 0 data'],
 ['L-D5','Starter packs per role, e.g. new hire, DV engineer, PM'],
 ['L-D6','Claude Code marketplace.json if Claude Code is approved']],
 Analytics:[
 ['L-A1','North star: weekly active installers'],
-['L-A2','Token baseline: tokens per task with vs without a skill'],
-['L-A3','Hours-saved self-report after each use (2 clicks)'],
-['L-A4','Catalog page views and zero-result searches'],
+['L-A2','Paired-run token test: price-weighted, 7 of 8 pairs'],
+['L-A3','Anonymous weekly pulse, team totals only'],
+['L-A4','Human turns per task as the productivity proxy'],
 ['L-A5','Reuse ratio: installs per published skill'],
 ['L-A6','Monthly impact report for the sponsor']],
 Enablement:[
@@ -383,12 +390,13 @@ Buy_in:[
 ['L-B2','Executive sponsor with an AI-productivity mandate'],
 ['L-B3','Answers from IT on approved AI tools, Git host and IdP'],
 ['L-B4','Data rules from security: customer data, design data, classes'],
+['L-B8','Lane B question to trade compliance and security'],
 ['L-B5','Trade-compliance view on export-controlled content'],
 ['L-B6','Legal and HR view on IP ownership and recognition'],
 ['L-B7','Sign-off package for Phase 2']]
 };
 const COMP=[
-['skillbook (target)','Y','Y','P','Y','Y','Y'],
+['skillbook pilot (Git repo)','Y','Y','P','Y','–','Y'],
 ['Claude org skills','–','–','?','Y','?','Y'],
 ['Cursor Team Marketplace','–','–','Y','P','–','?'],
 ['M365 Agent Store','–','–','Y','Y','P','?'],
@@ -401,8 +409,8 @@ const COMP=[
 ['skills.sh','Y','P','–','–','P','P'],
 ['Backstage','Y','Y','Y','P','–','P']
 ];
-const GO=[['Weekly installers',0,30,'%'],['Outside contributors',0,3,''],['Seed skills',0,20,''],['Security incidents',0,0,'']];
-const TGT=[['Installed 1+',0,60,'%'],['Weekly active',0,40,'%'],['Approved skills',0,20,''],['Authors',0,5,''],['Avg rating',0,4,''],['Hours saved/mo',0,2,'']];
+const GO=[['Weekly users',0,30,'%'],['Pulse response',0,50,'%'],['Non-co-author PRs',0,3,''],['Skills passing token test',0,4,''],['Findings contained',0,100,'%']];
+const TGT=[['Phase 0 skills',0,3,''],['Phase 0 token passes',0,2,''],['Seed skills',0,20,''],['Starter pack size (max)',0,6,''],['Measured skills',0,6,'']];
 const DECS=[['ADR-001','Skills stay plain SKILL.md in Git; governance in a separate registry record','accepted'],['ADR-002','Dashboard is a claude.ai artifact with an owner-only request queue','accepted'],['ADR-003','Internal Synopsys productivity program; nothing is monetized','accepted'],['BLK-001','Name and business model (resolved by ADR-003)','resolved']];
 
 const $=s=>document.querySelector(s);
@@ -444,6 +452,9 @@ const mark=v=>v==='Y'?'<span class="yes">Y</span>':v==='P'?'<span class="part">P
 $('#compRows').innerHTML=COMP.map(r=>`<tr><td>${r[0].includes('target')?'<b>'+esc(r[0])+'</b>':esc(r[0])}</td>${r.slice(1).map(v=>`<td>${mark(v)}</td>`).join('')}</tr>`).join('');
 const tbar=r=>bar(r[0],[[r[1],'var(--teal)']],r[2]||1,r[1]+r[3]+' / '+(r[2]===0?'0 (must stay)':r[2]+r[3]));
 $('#goBars').innerHTML=GO.map(tbar).join('');$('#tgtBars').innerHTML=TGT.map(tbar).join('');
+const REV=[['Round 1','Feasibility and completeness','v0.3 → v0.4',6,5,1,'Preconditions step, measurement protocol, stop/go from sources you control, pilot gate split'],['Round 2','Security, data, privacy, measurement','v0.4 → v0.5',8,3,1,'Instructions are code, capability rule, export control by never committing, anonymous pulse, paired sign test'],['Round 3','Goal fit and simplicity','v0.5 → v0.6',5,5,2,'One script, slim registry, Lane B engineering, Phase 1 token evidence, packs and token budget']];
+$('#revBars').innerHTML=REV.map(r=>bar(r[0],[[r[3],'var(--claret)'],[r[4],'var(--gold)'],[r[5],'var(--line)']],12,(r[3]+r[4]+r[5])+' found')).join('');
+$('#revList').innerHTML=REV.map(r=>`<div class="task"><span><b>${esc(r[0])}: ${esc(r[1])}</b> (${esc(r[2])})<small>${esc(r[6])}</small></span><span class="pill done">fixed</span></div>`).join('');
 $('#decs').innerHTML=DECS.map(d=>`<div class="task"><span><b>${esc(d[0])}</b> ${esc(d[1])}</span><span class="pill ${d[2].startsWith('open')?'block':d[2]==='resolved'?'':'done'}">${esc(d[2])}</span></div>`).join('');
 
 /* --- request queue --- */
