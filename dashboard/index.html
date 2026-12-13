@@ -465,7 +465,7 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('Prompt 
 async function queue(k,id,title,note){
   if(!db){toast('Queue is not available here. Use Copy as prompt.');return false}
   const rid=new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(16).slice(2,6);
-  try{await db.doc('requests/'+rid).set({kind:k,item:id,title:String(title||'').slice(0,300),note:String(note||'').slice(0,2000),prompt:prompt(k,id,title,note).slice(0,2600),status:'queued',reply:'',at:new Date().toISOString()});toast('Queued for Claude');return true}
+  try{await db.doc('requests/'+rid).set({kind:k,item:id,title:String(title||'').slice(0,300),note:String(note||'').slice(0,2000),status:'queued',reply:'',at:new Date().toISOString()});toast('Queued for Claude');return true}
   catch(err){toast('Could not queue: '+(err&&err.message||'refused'));return false}}
 $('#dlgQueue').addEventListener('click',async()=>{if(await queue(cur.k,cur.id,cur.title,$('#dlgNote').value.trim()))dlg.close()});
 $('#dlgCopy').addEventListener('click',()=>copy(prompt(cur.k,cur.id,cur.title,$('#dlgNote').value.trim())));
