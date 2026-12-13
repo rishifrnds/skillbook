@@ -338,11 +338,11 @@ const FEATURES=[
 ['F05','skillbook.py lint: fields, all-bytes Unicode, read-only tools, risky-pattern flags','Gate','P0','verified','§7a'],
 ['F06','skillbook.py lint: description token counts, near-duplicates','Gate','P0','verified','§5'],
 ['F07','skillbook.py install <pack>: from release tag, verify first','Delivery','P0','planned','§5'],
-['F08','PR template with yes/no reviewer checklist; CODEOWNERS (template done, PR checklist next)','Governance','P0','in progress','§7a'],
+['F08','PR template with yes/no reviewer checklist; CODEOWNERS (skill template and catalog --check line done)','Governance','P0','in progress','§7a'],
 ['F09','3 Lane A skills with pre-registered checks and saved-prompt baselines','Content','P0','implemented','§9 P0'],
 ['F10','Paired-run measurement: 8 coin-flip pairs, price-weighted tokens, sign test','Analytics','P0','planned','§9 P0 step 5'],
 ['F11','RESULT.md one-page Phase 0 result','Analytics','P0','planned','§9 P0 step 6'],
-['F12','skillbook.py catalog, verify, list-foreign','Delivery','P1','planned','§5'],
+['F12','skillbook.py catalog: CATALOG.md with per-skill rate/review links','Catalog','P1','verified','§5'],
 ['F13','INSTALL.md matrix incl. "shows token usage?" per tool','Delivery','P1','planned','§5'],
 ['F14','Approved secret scanner as CI check or reviewer-run','Gate','P1','planned','§7a'],
 ['F15','Protected repo, CODEOWNERS = co-authors + security contact','Governance','P1','planned','§7a item 4'],
@@ -363,7 +363,7 @@ const FEATURES=[
 ['F30','Ratings in catalog','Enablement','P4','planned','§9 P4']
 ];
 const DOCS=[
-['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done'],['Lint gate F05: 178 tests, every mutation caught, independent audit passed','done']
+['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done'],['Catalog F12: 209 tests, mutants killed, audit passed (conditional sign-off)','done'],['Lint gate F05: 178 tests, every mutation caught, independent audit passed','done']
 ];
 const ISSUES=[
 ['ISS-19','Cursor documents no ratings, reviews or install counts: the catalog has to provide them','High','CURSOR_FEASIBILITY'],
@@ -373,6 +373,8 @@ const ISSUES=[
 ['ISS-21','Cursor docs URLs redirected to another domain on 13 Dec 2026; details unconfirmed until tried','Medium','CURSOR_FEASIBILITY'],
 ['ISS-22','No org-level marketplace: each Cursor team has its own','Medium','CURSOR_FEASIBILITY'],
 ['ISS-23','A company-wide ratings page cannot be this personal-account artifact; it must live on the company Git host or a Synopsys-owned Claude org','High','ADR-004'],
+['ISS-26','Should the no-URL/@/#number rule also be a lint error (R3-02)? It changes signed-off lint rules: your decision','Medium','F12 ledger R3-02'],
+['ISS-27','Catalog links assume GitHub; host type, issue template and rendering of $ and references unconfirmed (H1-H3)','Medium','CURSOR_QUESTIONS H'],
 ['ISS-12','Which AI tools are approved at Synopsys is not confirmed; it decides install targets','High','PLAYBOOK §3'],
 ['ISS-13','Internal Git host and IdP not confirmed','High','PLAYBOOK §3'],
 ['ISS-14','No written rule yet for customer design data and customer-confidential content in skills','High','PLAYBOOK §3'],
