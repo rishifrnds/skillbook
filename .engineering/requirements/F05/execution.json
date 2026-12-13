@@ -1,0 +1,45 @@
+{
+  "requirement_id": "F05",
+  "title": "skillbook.py lint (pilot skill gate), incl. F06 token and duplicate checks",
+  "spec_revision": 3,
+  "spec_path": ".engineering/requirements/F05/spec.md",
+  "starting_git_revision": "398c267",
+  "branch": "feat/F05-skill-lint",
+  "risk_tier": "medium-high",
+  "verification_profiles": [
+    "A-deterministic",
+    "adversarial-inputs"
+  ],
+  "current_phase": "PHASE 7 critique round 2 running",
+  "completed_phases": [
+    "1 reconciliation",
+    "2 selection",
+    "3 manifest",
+    "4 specification",
+    "5 reuse (docs/REUSE.md)",
+    "6 plan v0",
+    "7 round 1 -> spec rev3, plan v1"
+  ],
+  "outstanding_phases": [
+    "5 reuse",
+    "6 plan",
+    "7 three critique rounds",
+    "8 freeze contract",
+    "implement",
+    "verify",
+    "qualify",
+    "signoff validator",
+    "independent audit",
+    "dashboard"
+  ],
+  "agents": {
+    "reuse_explorer": "done",
+    "critic_round1": "done (12 findings, all accepted)",
+    "critic_round2": "running"
+  },
+  "verification_results": null,
+  "open_defects": [],
+  "blockers": [],
+  "signoff_status": "not started",
+  "next_action": "Apply round 2 findings -> plan v2, then round 3"
+}

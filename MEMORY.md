@@ -70,6 +70,11 @@ No archives yet — first phase in progress.
   artifacts: (next commit) templates/, skills/, registry/
   next: REQ-F05 (lint) under project_execution_prompt.md
 
+- [F05-001] 2026-12-14T05:00:00Z  status: done
+  what: REQ-F05 lint: spec rev 3, reuse survey (docs/REUSE.md), plan v0 -> v1 after critique round 1 (12 findings accepted); sample fixtures cleaned
+  artifacts: (next commit) .engineering/requirements/F05/, docs/REUSE.md, skills/*/tests/example-input.md
+  next: F05-002 critique rounds 2-3
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

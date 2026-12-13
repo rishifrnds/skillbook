@@ -1,4 +1,4 @@
-<!-- Synthetic input written for this skill. Source: invented by the author. -->
+Source: synthetic, written for this skill by the author.
 this week:
 finished the test-plan doc v2, sent for review
 fixed 3 of the 5 flaky tests, other 2 still flaky

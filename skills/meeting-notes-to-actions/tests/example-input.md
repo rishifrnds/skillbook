@@ -1,4 +1,4 @@
-<!-- Synthetic input written for this skill. Source: invented by the author. -->
+Source: synthetic, written for this skill by the author.
 Weekly sync, Tuesday
 - Alex: the release checklist is too long, we agreed to cut it to 10 items
 - Sam will draft the new checklist by Friday
