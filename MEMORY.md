@@ -85,6 +85,11 @@ No archives yet — first phase in progress.
   artifacts: (next commit) scripts/skillbook.py, tests/test_lint.py, tests/test_lint_mutation.py, tests/golden/, tests/fixtures/sample/, .engineering/requirements/F05/defects.md
   next: F05-004 sign-off validator + independent audit
 
+- [F05-006] 2026-12-14T08:10:00Z  status: done
+  what: REQ-F05 lint signed off CONDITIONAL. Evidence: signoff.py 8/8 gates; python -m unittest tests.test_lint -> 178 OK, 0 skipped (Windows, Py 3.12.13); tests.test_lint_mutation -> 35/35 codes killed; independent audit PASS WITH FINDINGS, defects D-03..D-11 fixed. Pending: R2-04 Unicode data fixture (user OK to download), R3-05 Cursor confirm items, POSIX run.
+  artifacts: (this commit) .engineering/requirements/F05/evidence.json, execution.json, dashboard/index.html
+  next: merge feat/F05-skill-lint; next requirement = catalog generator
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
