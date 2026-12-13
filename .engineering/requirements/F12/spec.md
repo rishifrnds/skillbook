@@ -57,3 +57,9 @@ Directed tests per F001–F010; independent reference parser in the tests (split
 6. **Cuts**: atomic temp-file machinery, its `.gitignore` entry and tests, POSIX `os.replace` mock, fake-lstat link test (real symlink test, skip where not permitted), per-character and per-alternative mutants, directory/linked/non-UTF-8 cfg cases (one "unreadable cfg → exit 2" test). Write = plain binary write; keep the PermissionError message and the link/directory refusal. Mutants kept: drop last skill, drop a domain, reverse sort, skip lint gate, `--check` always 0, ignore cfg. Rev 3 items 3, 7, 8 are narrowed accordingly. (R3-06)
 7. F001 adds: "AI agents: read the `description:` line of `skills/*/SKILL.md` rather than this page." and "To list a skill published from Cursor here, open a pull request adding it under `skills/`." (R3-07, R3-08)
 8. Exclusions add: no staleness marker (needs a clock; deferred). (R3-09)
+
+## Known limits (from the independent audit; not in the frozen contract)
+- `$…$` may render as math on GitHub; GitHub-style references (`GH-12`, commit SHAs, custom autolinks) are not refused. **Confirm** host rendering (CURSOR_QUESTIONS H3).
+- A hardlinked `CATALOG.md` is written through (only symlinks/junctions are refused); the plain write is not atomic (cut in rev 4; Git restores the file).
+- A blank owner renders an empty cell; lint flags it (F-PLACEHOLDER).
+- Post-freeze hardening applied: repo URL rejects `.`/`..` segments and ports > 65535.

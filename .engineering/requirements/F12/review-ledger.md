@@ -32,3 +32,6 @@
 | R3-07 | 3 | low | catalog.json scope creep | Agent pointer line | ACCEPTED_AND_FIXED |
 | R3-08 | 3 | low | Mode B skills missing | PR invitation line | ACCEPTED_AND_FIXED |
 | R3-09 | 3 | low | Staleness marker silently dropped | Exclusion stated | ACCEPTED_AND_FIXED |
+
+## Independent audit (post-implementation)
+Verdict: AUDIT PASS WITH FINDINGS; no defect against frozen rev 4. A-01..A-04 fixed (defects.md). Known limits recorded (spec "Known limits"): `$…$` may render as math on GitHub; GitHub-style references (`GH-12`, commit SHAs, custom autolinks) are not refused; a hardlinked CATALOG.md is written through; a blank owner shows an empty cell (lint flags it F-PLACEHOLDER); the plain write is not atomic (rev 4 cut). Host rendering of `$` and references → Confirm H3.

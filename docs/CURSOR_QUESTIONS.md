@@ -66,6 +66,7 @@
 |---|---|---|
 | H1 | Which Git host type holds the skills repo: GitHub.com, GitHub Enterprise Server, GitLab or other? The catalog's feedback links work only on GitHub forms. | |
 | H2 | Does the host honour `.github/ISSUE_TEMPLATE/` and can the `skill-feedback` label be created? | |
+| H3 | In rendered repo files on the company host, do `$...$` (math), `GH-12`, commit SHAs or custom references (e.g. ticket keys) become links or change appearance? | |
 
 ## G. Nice-to-have
 | # | Question | Answer |

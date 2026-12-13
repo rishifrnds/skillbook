@@ -105,6 +105,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) scripts/skillbook.py, tests/test_catalog*.py, tests/fixtures/catalog/, tests/golden/catalog_*.md, CATALOG.md, .github/, skillbook.cfg
   next: F12-004 sign-off + audit
 
+- [F12-005] 2026-12-14T11:00:00Z  status: done
+  what: REQ-F12 catalog signed off CONDITIONAL. Evidence: signoff.py 8/8; 209 tests OK 0 skipped (Windows, Py 3.12.13); mutation 6/6 catalog + 35/35 lint; audit PASS WITH FINDINGS, A-01..A-04 fixed; known limits recorded; Confirm H3 added. Pending: R3-02 (lint rule E-CATALOGTEXT) user decision.
+  artifacts: (this commit) .engineering/requirements/F12/, scripts/skillbook.py, tests/test_catalog.py, docs/CURSOR_QUESTIONS.md
+  next: merge; dashboard; next requirement PR checklist + CONTRIBUTING
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

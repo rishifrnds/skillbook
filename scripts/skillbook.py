@@ -577,7 +577,9 @@ def md_escape(s):
 
 def valid_repo_url(u):
     u = u[:-1] if u.endswith("/") else u
-    if not REPO_RE.match(u):
+    m = REPO_RE.match(u)
+    if not m or (m.group(1) and int(m.group(1)[1:]) > 65535) or \
+            any(seg in (".", "..") for seg in u.split("/")[3:]):
         raise CatalogError("repo URL must be https://host/org/repo (GitHub.com or GitHub Enterprise only)", 2)
     return u
 
@@ -785,7 +787,7 @@ def main(argv=None):
             sys.stdout.write(out)
         return 1 if errors else 0
     except Exception:  # fail closed
-        sys.stderr.write("ERROR E-INTERNAL -:0: lint crashed\n")
+        sys.stderr.write("ERROR E-INTERNAL -:0: %s crashed\n" % (getattr(locals().get("args"), "cmd", None) or "skillbook"))
         return 1
 
 

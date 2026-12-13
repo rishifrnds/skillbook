@@ -311,6 +311,15 @@ class TestRefusals(unittest.TestCase):
         for reg in [REG.replace("2026-12-14", "14/12/2026"), REG.replace("verified_tool: cursor", "verified_tool: " + "x" * 41)]:
             self.assertEqual(build(self.repo(reg=reg))[0], 1)
 
+    def test_verified_cell_escaped_and_all_cells_clean(self):
+        root = self.repo(reg=REG.replace("verified_tool: cursor", "verified_tool: my_tool v1.2"))
+        code, err, data = build(root)
+        self.assertEqual(code, 0, err)
+        row = table_rows(data.decode("utf-8"))[0]
+        self.assertEqual(row[3], "my\\_tool v1.2, 2026-12-14")
+        for cell in row[1:5]:
+            self.assertEqual(unescaped_active(cell), [])
+
     def test_C_sharp_and_plain_hash_allowed(self):
         self.assertEqual(build(self.repo(desc="Use when reviewing C# style."))[0], 0)
 
@@ -322,7 +331,8 @@ class TestCli(unittest.TestCase):
 
     def test_repo_url_validation(self):
         for bad in ["http://github.com/o/r", "javascript:alert(1)", URL + "?x=1", "https://a b/c", "https://u@h/o/r",
-                    "https://h" + "/x" * 7, ""]:
+                    "https://h" + "/x" * 7, "", "https://github.com/org/..", "https://github.com/./r",
+                    "https://h:99999/o/r"]:
             with self.subTest(bad=bad):
                 self.assertEqual(cli(["catalog", self.root, "--repo-url", bad])[0], 2)
 
@@ -364,6 +374,11 @@ class TestCli(unittest.TestCase):
 
     def test_CHECK_fails_on_lint_error_or_refusal(self):
         cli(["catalog", self.root])
+        stray = os.path.join(self.root, "skills", "stray.md")
+        open(stray, "w").close()
+        self.assertEqual(cli(["catalog", self.root, "--check"])[0], 1)
+        self.assertEqual(run(["catalog", self.root, "--check"])[0], 1)
+        os.remove(stray)
         reg = os.path.join(self.root, "registry", "ab.yaml")
         text = open(reg, encoding="utf-8").read()
         with open(reg, "w", newline="\n") as fh:
@@ -407,6 +422,7 @@ class TestCli(unittest.TestCase):
                    "s.render_catalog = boom\nsys.exit(s.main(['catalog', %r]))\n") % (os.path.dirname(SCRIPT), self.root)
         p = subprocess.run([sys.executable, "-c", wrapper], capture_output=True)
         self.assertEqual(p.returncode, 1)
+        self.assertIn(b"catalog crashed", p.stderr)
 
 
 # --------------------------------------------------------------------------- repo files
