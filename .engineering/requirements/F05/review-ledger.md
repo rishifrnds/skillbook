@@ -40,3 +40,6 @@
 | R3-11 | 3 | medium | Hardening gaps (FIFO, limits, stat trust, dir errors) | Rev 5 §7 | ACCEPTED_AND_FIXED |
 | R3-12 | 3 | low | Rule-change policy; freshness check missing | Policy added; freshness DEFERRED (no approval needed: PLAYBOOK item, not in F05 scope) | ACCEPTED_AND_FIXED / DEFERRED |
 | R3-13 | 3 | low | Table generator not shipped | tooling/gen_hidden_ranges.py | ACCEPTED_AND_FIXED |
+
+## Independent audit (post-implementation)
+Verdict: AUDIT PASS WITH FINDINGS. Defects D-03..D-11 fixed with regression tests (see defects.md). Contract gaps closed: item 1 (subprocess exit per error code, runpy `__main__` crash test), item 4 (all alternatives), item 5 (range edges now use the oracle, not the tool), item 6 (frontmatter-value and random registry-line insertion), item 8 (generated variants per code), item 12 (perf test covers every alternative). Remaining: item 3 scoreboards exact only for sample, kitchen-sink and selected directed tests (accepted: goldens are byte-exact); item 9 POSIX run not captured, so F012c is verified on Windows only. Spec gaps → backlog-rules-v2.md (not added to the frozen contract).

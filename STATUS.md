@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T07:20:00Z_
+_Last updated: 2026-12-14T08:00:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T07:20:00Z_
 - Lock held: yes
 
 ## Right now
-REQ-F05 lint implemented and tested; running sign-off validator and independent audit.
+REQ-F05: audit findings fixed (D-03..D-11); rerunning sign-off.
 
 ## Active step
 - Step ID: none (P1-006 done)

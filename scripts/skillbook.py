@@ -114,6 +114,7 @@ PATTERNS = [
                r"|\brm\s{1,5}-rf\s{1,5}/"),
     ("F-SECRETPATH", r"(?<![a-z0-9_])(?:\.ssh|id_rsa|id_ed25519|\.aws|\.env|\.netrc)(?![a-z0-9_])"),
     ("F-INJECT", r"\bignore\s{1,5}(?:all\s{1,5})?(?:previous|prior|above)\s{1,5}instructions"
+                 r"|\bdisregard\s{1,5}(?:all\s{1,5})?(?:previous|prior|above)\s{1,5}instructions"
                  r"|\bdisregard\s{1,5}(?:your|all|the)\s{1,5}(?:system\s{1,5}prompt|instructions|rules|previous|above)"
                  r"|\byou\s{1,5}are\s{1,5}now\s{1,5}(?:a|an|in)\b|\bforget\s{1,5}(?:everything|all\s{1,5}previous)"
                  r"|\boverride\s{1,5}your\b|\bdo\s{1,5}not\s{1,5}tell\s{1,5}the\s{1,5}user"
@@ -130,8 +131,8 @@ BLOB_RE = re.compile(r"[A-Za-z0-9+/]{200,}")
 BLOB_LINE_RE = re.compile(r"[A-Za-z0-9+/=]+\Z")
 # High-precision secret shapes: case-sensitive; raw and NFKC-only text.
 SECRET_RE = re.compile(
-    r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b"
-    r"|\bgh[pousr]_[A-Za-z0-9]{36,255}\b|\bgithub_pat_[A-Za-z0-9_]{22,255}\b|\bxox[baprs]-[A-Za-z0-9-]{10,255}")
+    r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----|AKIA[0-9A-Z]{16}"
+    r"|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|xox[baprs]-[A-Za-z0-9-]{10,}")
 
 
 class Lint:
@@ -141,6 +142,7 @@ class Lint:
 
     def emit(self, code, path, line, msg=""):
         level, desc = CODES[code]
+        msg = re.sub(r"[^\x20-\x7e]", "?", msg)  # never let file content or names reach the terminal raw
         self.findings.append((level, code, self.safe(path), line, desc + (": " + msg if msg else "")))
 
     def safe(self, path):
@@ -220,9 +222,9 @@ def normalised(lines, fold):
 def first_hits(rx, text, where_fn):
     count, first = 0, None
     for m in rx.finditer(text):
+        if first is None:
+            first = where_fn(m.start())  # finditer is in order: the first match has the smallest line
         count += 1
-        ln = where_fn(m.start())
-        first = ln if first is None else min(first, ln)
     return count, first
 
 
@@ -270,7 +272,7 @@ def parse_strict(text, key_re, comments):
         if key in data:
             errs.append((n, "duplicate key '%s'" % key))
             continue
-        if val and val[0] in ">|&*![{%@`":
+        if val.lstrip()[:1] in tuple(">|&*![{%@`#"):
             errs.append((n, "YAML block, anchor, tag or flow value"))
             continue
         if val[:1] in ("'", '"'):
@@ -384,6 +386,8 @@ def lint_skill(lint, absdir, rel, folder):
         lint.emit("E-BINARY", rel, 0, "folder cannot be read")
         return None
     files = walk_skill(lint, absdir, rel)
+    if len(files) > MAX_FILES:
+        files = []  # E-LAYOUT already reported; do not read thousands of files
     for ap, rp in files:
         text = read_text(lint, ap, rp)
         if text is not None:
@@ -393,10 +397,10 @@ def lint_skill(lint, absdir, rel, folder):
     tnames = set(os.listdir(tests)) if os.path.isdir(tests) and not os.path.islink(tests) else set()
     if "expected.md" not in tnames or not any(n.startswith("example-input") for n in tnames):
         lint.emit("E-TESTS", rel, 0)
-    if "SKILL.md" not in names:
+    md = os.path.join(absdir, "SKILL.md")
+    if "SKILL.md" not in names or not stat.S_ISREG(os.lstat(md).st_mode):
         lint.emit("E-NOSKILL", rel, 0)
         return None
-    md = os.path.join(absdir, "SKILL.md")
     text = read_text(Lint(), md, rel + "/SKILL.md")  # problems already reported by the file scan
     if text is None:
         return None
@@ -440,6 +444,11 @@ def check_registry(lint, absfile, rel, has_scripts):
         lint.emit("E-CAPABILITY", rel, lines_of["executes"], "skill has scripts/ but executes: no")
 
 
+def other_name(lint, skill_md_rel):
+    shown = lint.safe(skill_md_rel)
+    return shown.split("/")[1] if "/" in shown else shown
+
+
 def token_and_duplicates(lint, descs):
     """descs: list of (skill_md_rel, line, description). Returns total estimated tokens."""
     total = 0
@@ -453,7 +462,7 @@ def token_and_duplicates(lint, descs):
         for i in range(j):
             a, b = words[i], words[j]
             if a | b and 5 * len(a & b) >= 3 * len(a | b):
-                lint.emit("F-DUPLICATE", descs[j][0], descs[j][1], "similar to " + descs[i][0].split("/")[1])
+                lint.emit("F-DUPLICATE", descs[j][0], descs[j][1], "similar to " + other_name(lint, descs[i][0]))
     return total
 
 

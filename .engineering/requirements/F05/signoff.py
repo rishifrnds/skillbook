@@ -67,7 +67,6 @@ ok = all(g["pass"] for g in gates)
 verdict = "FAIL" if not ok else ("CONDITIONAL" if pending else "PASS")
 evidence = {
     "requirement": "F05",
-    "git_head": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip(),
     "python": sys.version.split()[0],
     "hashes": {p: sha(p) for p in ["scripts/skillbook.py", "tests/test_lint.py", "tests/test_lint_mutation.py"]},
     "gates": gates, "pending_outside_approval": pending, "verdict": verdict,
