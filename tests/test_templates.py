@@ -128,3 +128,55 @@ class TestCodeowners(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestContributing(unittest.TestCase):
+    def setUp(self):
+        self.t = read("CONTRIBUTING.md")
+        self.low = norm(self.t.replace("**", ""))
+
+    def test_sections(self):
+        for h in ["## What you may write about", "## Never include", "## Write it", "## Instructions are code",
+                  "## Check it", "## Open a pull request", "## After it is merged"]:
+            self.assertIn(h, self.t)
+
+    def test_every_playbook_section6_rule_is_covered(self):
+        sec = read("docs", "PLAYBOOK.md").split("## 6. Authoring standard", 1)[1].split("\n## 7.", 1)[0]
+        rules = re.findall(r"^\d+\. (.+)$", sec, re.M)
+        self.assertEqual(len(rules), 8, "PLAYBOOK §6 changed: update CONTRIBUTING and this test")
+        anchors = ["one job per skill", "the description says when to use it", "body: numbered steps",
+                   "scripts only if", "one worked example", "capability fields", "stay in an open lane",
+                   "owner and backup owner"]
+        guide_rules = re.findall(r"^\d+\. \*\*(.+?)\*\*", self.t, re.M)
+        self.assertEqual(len(guide_rules), 8)
+        for a in anchors:
+            self.assertIn(a, self.low)
+
+    def test_lanes_export_and_prohibited(self):
+        for phrase in ["lane a (open now)", "lane b (only once approved in writing; not open yet", "closed:",
+                       "export control", "credentials, tokens or keys", "source: synthetic", "no @, no email"]:
+            self.assertIn(phrase, self.low)
+
+    def test_safety_rules(self):
+        for phrase in ["install software", "fetch urls", "send data anywhere", "change permissions, settings, hooks or other skills",
+                       "turn off confirmations", "hide anything", "outbound: none", "executes: no",
+                       "touches_private_data: customer is never allowed"]:
+            self.assertIn(phrase, self.low)
+
+    def test_commands_and_flows(self):
+        for cmd in ["python scripts/skillbook.py lint --skill skills/<name>", "python scripts/skillbook.py lint ",
+                    "python scripts/skillbook.py catalog ", "python scripts/skillbook.py catalog --check"]:
+            self.assertIn(cmd, self.t)
+        for phrase in ["labelled `incident`", "skill: <name>", "verified_date", "copy `templates/skill/` to `skills/<name>/`",
+                       "`registry/<name>.yaml`", "Do not publish a skill directly from Cursor", "`reads_untrusted_input: yes`",
+                       "under 300 characters", "no obfuscation", "security contact and a co-author must both approve"]:
+            self.assertIn(phrase, self.t)
+
+    def test_one_page(self):
+        self.assertLessEqual(len(self.t.splitlines()), 130)
+
+    def test_commands_in_guide_actually_work(self):
+        import subprocess, sys
+        script = os.path.join(REPO, "scripts", "skillbook.py")
+        for args in (["lint"], ["lint", "--skill", os.path.join(REPO, "skills", "meeting-notes-to-actions")], ["catalog", "--check"]):
+            self.assertEqual(subprocess.run([sys.executable, script] + args, capture_output=True, cwd=REPO).returncode, 0, args)
