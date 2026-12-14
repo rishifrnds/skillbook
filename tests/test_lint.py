@@ -312,6 +312,13 @@ class TestDirected(Base):
                 out = run_main(["lint", r.root])[1]
                 self.assertIn(field, out)
 
+    def test_E_CATALOGTEXT_one_finding_per_field_and_ascii_dates(self):
+        for reg, line in [(REG.replace("2026-12-14", "a@b"), 10), (REG.replace("verified_tool: cursor", "verified_tool: me@x"), 8),
+                          (REG.replace("2026-12-14", "\uff12\uff10\uff12\uff16-12-14"), 10)]:
+            with self.subTest(line=line):
+                hits = [f for f in self.repo(registry={"s1": reg}).lint() if f[1] == "E-CATALOGTEXT"]
+                self.assertEqual(hits, [("ERROR", "E-CATALOGTEXT", "registry/s1.yaml", line)])
+
     def test_E_CATALOGTEXT_absent_for_ordinary_text(self):
         r = self.repo({"s1": good_files(desc="Use when reviewing C# style, 100% coverage and $5 costs.")},
                       {"s1": REG.replace("owner: alice", "owner: Pat O'Neil").replace("verified_tool: cursor",

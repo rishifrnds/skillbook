@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -293,10 +294,12 @@ class TestRefusals(unittest.TestCase):
     def test_F010_each_trigger_each_field(self):
         triggers = ["see https://x", "www.x.org", "WWW.X.ORG", "a@b", "item (#12)"]
         for t in triggers:
-            for field in ("description", "owner", "verified_tool"):
+            for field in ("description", "owner", "verified_tool", "verified_date"):
                 with self.subTest(t=t, field=field):
                     if field == "description":
                         root = self.repo(desc="Use when %s matters." % t)
+                    elif field == "verified_date":
+                        root = self.repo(reg=REG.replace("2026-12-14", "2026-12-14 " + t))
                     else:
                         root = self.repo(reg=REG.replace({"owner": "alice", "verified_tool": "cursor"}[field] + "\n",
                                                          t + "\n", 1) if field == "owner" else
@@ -316,19 +319,33 @@ class TestRefusals(unittest.TestCase):
                 self.assertEqual({p[:2] for p in probs}, {("s1", field)})
 
     def test_lint_clean_implies_catalog_builds(self):
-        """Property: for random field values, lint 0 errors => catalog exit 0 (CR1 rule 2)."""
-        pieces = ["a", "@", "www.", "://", "#1", "#", "C#", " ", "x_y", "2026-12-14", "-", "."]
-        for seed in range(1, 61):
+        """Property: random values in all four fields; lint 0 errors => catalog exit 0 (CR1 rule 2)."""
+        safe = ["a", "b", "C", "x_y", "v2", ".", "-", " "]
+        risky = ["@", "www.", "://", "#1", "#", "C#", "10%", "\uff20", "\uff11"]
+        checked = 0
+        for seed in range(1, 301):
             rnd = random.Random(seed)
-            tool = "".join(rnd.choice(pieces) for _ in range(rnd.randint(0, 4))).strip()
-            owner = "".join(rnd.choice(pieces) for _ in range(rnd.randint(1, 4))).strip() or "x"
-            reg = REG.replace("owner: alice", "owner: " + owner).replace("verified_tool: cursor", "verified_tool: " + tool)
-            root = self.repo(reg=reg)
-            findings = sb.lint_repo(root)[0]
-            lint_ok = not any(f[0] == "ERROR" for f in findings)
-            with self.subTest(seed=seed, owner=owner, tool=tool):
-                if lint_ok:
+            pick = lambda n: "".join(rnd.choice(safe if rnd.random() < 0.8 else risky) for _ in range(n))  # noqa: E731
+            desc = ("Use when " + pick(rnd.randint(1, 5)) + " matters.").replace("  ", " ")
+            owner = pick(rnd.randint(1, 4)).strip() or "x"
+            tool = pick(rnd.randint(0, 4)).strip()
+            date = rnd.choice(["2026-12-14"] * 4 + ["", "2026-1-1", "\uff12026-12-14", "2026-12-14" + pick(1).strip()])
+            reg = (REG.replace("owner: alice", "owner: " + owner).replace("verified_tool: cursor", "verified_tool: " + tool)
+                   .replace("verified_date: 2026-12-14", "verified_date: " + date))
+            root = self.repo(desc=desc, reg=reg)
+            if not any(f[0] == "ERROR" for f in sb.lint_repo(root)[0]):
+                checked += 1
+                with self.subTest(seed=seed, desc=desc, owner=owner, tool=tool, date=date):
                     self.assertEqual(build(root)[0], 0)
+        self.assertGreaterEqual(checked, 30, "too few lint-clean cases to test the property")
+
+    def test_backstop_cli_path_never_echoes(self):
+        root = self.repo(reg=REG.replace("owner: alice", "owner: pat.secret@corp"))
+        with mock.patch.object(sb, "catalog_gate", lambda r: None):  # reach the backstop past lint
+            code, err, data = build(root)
+        self.assertEqual(code, 1)
+        self.assertIn("catalog refused: skills/s1 owner", err)
+        self.assertNotIn("pat.secret", err)
 
     def test_verified_formats(self):
         for reg in [REG.replace("2026-12-14", "14/12/2026"), REG.replace("verified_tool: cursor", "verified_tool: " + "x" * 41)]:

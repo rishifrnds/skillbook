@@ -43,3 +43,6 @@
 
 ## Independent audit (post-implementation)
 Verdict: AUDIT PASS WITH FINDINGS. Defects D-03..D-11 fixed with regression tests (see defects.md). Contract gaps closed: item 1 (subprocess exit per error code, runpy `__main__` crash test), item 4 (all alternatives), item 5 (range edges now use the oracle, not the tool), item 6 (frontmatter-value and random registry-line insertion), item 8 (generated variants per code), item 12 (perf test covers every alternative). Remaining: item 3 scoreboards exact only for sample, kitchen-sink and selected directed tests (accepted: goldens are byte-exact); item 9 POSIX run not captured, so F012c is verified on Windows only. Spec gaps → backlog-rules-v2.md (not added to the frozen contract).
+
+## Change request CR1 (E-CATALOGTEXT, rules 2)
+Scaled process (single rule reusing the reviewed F12 F010 pattern): tests first, implementation, mutation, one independent review covering design, verification and production lenses plus audit. Verdict AUDIT PASS WITH FINDINGS: A1 → D-12, L1 → D-13, G1-G3 → Q-02, all fixed; L2 (F12 known limits) unchanged; G4 (wip label) resolved by the merge commit.

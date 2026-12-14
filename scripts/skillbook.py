@@ -344,8 +344,9 @@ def check_frontmatter(lint, text, folder, rel):
             lint.emit("E-DESC", rel, ln("description"), "more than 2 sentences")
         if "use when" not in low:
             lint.emit("E-DESC", rel, ln("description"), "must say 'use when'")
-        for why in catalog_text_problems("description", desc.strip()):
-            lint.emit("E-CATALOGTEXT", rel, ln("description"), "description " + why)
+        why = catalog_text_problems("description", desc.strip())
+        if why:  # one finding per field
+            lint.emit("E-CATALOGTEXT", rel, ln("description"), "description " + "; ".join(why))
         if BROAD_ERR.search(low):
             lint.emit("E-BROAD", rel, ln("description"))
         elif BROAD_FLAG.search(low):
@@ -460,8 +461,9 @@ def check_registry(lint, absfile, rel, has_scripts):
         if not vals[key]:
             lint.emit("F-UNVERIFIED", rel, lines_of[key], key)
     for key in ("owner", "verified_tool", "verified_date"):
-        for why in catalog_text_problems(key, data.get(key, "").strip()):
-            lint.emit("E-CATALOGTEXT", rel, lines_of[key], key + " " + why)
+        why = catalog_text_problems(key, data.get(key, "").strip())
+        if why:  # one finding per field
+            lint.emit("E-CATALOGTEXT", rel, lines_of[key], key + " " + "; ".join(why))
     if vals.get("reads_untrusted_input") == "yes" and (
             vals.get("outbound", "none") != "none" or vals.get("executes", "no") != "no"):
         lint.emit("E-CAPABILITY", rel, lines_of["reads_untrusted_input"],
@@ -576,7 +578,7 @@ CATALOG = "CATALOG.md"
 CFG = "skillbook.cfg"
 ESCAPE_CHARS = set("\\`*_[]<>|~&")
 F010_RE = re.compile(r"(?i)://|www\.|@|#[0-9]")
-DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z", re.ASCII)
 TOOL_RE = re.compile(r"[A-Za-z0-9 ._-]{1,40}\Z")
 REPO_RE = re.compile(r"https://[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?(/[A-Za-z0-9._~-]{1,100}){1,6}\Z")
 

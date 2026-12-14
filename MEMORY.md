@@ -115,6 +115,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) scripts/skillbook.py, tests/test_lint.py, tests/test_catalog.py, tests/golden/*, CATALOG.md, F05 spec CR1, F12 ledger R3-02
   next: independent review + audit of CR1, merge
 
+- [F05-CR1-002] 2026-12-14T12:10:00Z  status: done
+  what: CR1 review PASS WITH FINDINGS; D-12 (one finding per field), D-13 (ASCII dates), Q-02 (property over all four fields, 64 lint-clean cases; backstop CLI no-echo) fixed; 218 tests OK; mutation 36/36 + 6/6
+  artifacts: (this commit) scripts/skillbook.py, tests/test_lint.py, tests/test_catalog.py, F05 defects/ledger
+  next: sign-off both validators, merge, dashboard
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
