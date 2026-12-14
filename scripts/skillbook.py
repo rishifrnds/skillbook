@@ -6,8 +6,9 @@ Usage:
     python scripts/skillbook.py lint --skill PATH [--json]
     python scripts/skillbook.py catalog [ROOT] [--repo-url URL] [--check]
     python scripts/skillbook.py measure PAIRS.csv --prices PRICES.csv [--overhead OVERHEAD.csv] [--root ROOT]
+    python scripts/skillbook.py stopgo --pulse P --evidence E --pairs P --prices P --overhead O [--counts] [--root ROOT]
 
-Stdlib only. lint and measure are read-only; catalog writes only ROOT/CATALOG.md. Never runs skill content, no network.
+Stdlib only. lint, measure and stopgo are read-only; catalog writes only ROOT/CATALOG.md. Never runs skill content, no network.
 A clean result means "nothing the gate looks for was found", not "safe":
 scanners can be bypassed, so the reviewer checklist (docs/PLAYBOOK.md §7a) decides.
 Spec: .engineering/requirements/F05/spec.md (rev 5).
@@ -929,8 +930,11 @@ def load_overhead(path, root, tasks):
             raise MeasureError(path, n, "skill", "not a skill folder with SKILL.md under ROOT/skills/")
         nums = {c: int(want(path, n, c, r[c], INT_RE, "whole number without separators"))
                 for c in ("sessions_per_week", "uses_per_week", "mistrigger_body_tokens_per_week")}
-        with open(os.path.join(skills_dir, skill, "SKILL.md"), "rb") as fh:
-            fm, _ = split_frontmatter(fh.read().decode("utf-8"))
+        try:
+            with open(os.path.join(skills_dir, skill, "SKILL.md"), "rb") as fh:
+                fm, _ = split_frontmatter(fh.read(MAX_BYTES + 1).decode("utf-8"))
+        except (OSError, UnicodeDecodeError):
+            raise MeasureError(path, n, "skill", "its SKILL.md cannot be read as UTF-8")
         desc = (parse_strict(fm or "", FM_KEY_RE, comments=False)[0].get("description") or "").strip()
         rows[task] = dict(skill=skill, desc_tokens=math.ceil(len(desc) / 4), **nums)
     return rows
@@ -1046,6 +1050,136 @@ def run_measure(args):
         sys.stdout.write(out)
     return 0
 
+# ----------------------------------------------------------------------------- stopgo (REQ-F21)
+PULSE_HEADER = "week,sent,responses,used_yes"
+EVIDENCE_HEADER = "item,value"
+EVIDENCE_INTS = ("noncoauthor_merged_prs", "findings_reported", "findings_contained_2_days", "findings_reached_outside_pilot")
+EVIDENCE_ITEMS = EVIDENCE_INTS + ("sponsor_accepted",)
+WINDOW = (2, 3, 4)
+
+
+def load_pulse(path):
+    weeks = {}
+    for n, r in read_csv(path, PULSE_HEADER):
+        week = int(want(path, n, "week", r["week"], re.compile(r"[1-4]\Z"), "a number from 1 to 4"))
+        if week in weeks:
+            raise MeasureError(path, n, "week", "listed twice")
+        v = {c: int(want(path, n, c, r[c], INT_RE, "whole number without separators")) for c in ("sent", "responses", "used_yes")}
+        if v["sent"] < 1:
+            raise MeasureError(path, n, "sent", "must be at least 1")
+        if v["responses"] > v["sent"]:
+            raise MeasureError(path, n, "responses", "greater than sent")
+        if v["used_yes"] > v["responses"]:
+            raise MeasureError(path, n, "used_yes", "greater than responses")
+        weeks[week] = v
+    return weeks
+
+
+def load_evidence(path):
+    ev, lines = {}, {}
+    for n, r in read_csv(path, EVIDENCE_HEADER):
+        item = r["item"]
+        if item not in EVIDENCE_ITEMS:
+            raise MeasureError(path, n, "item", "unknown item; allowed: " + ", ".join(EVIDENCE_ITEMS))
+        if item in ev:
+            raise MeasureError(path, n, item, "listed twice")
+        if item == "sponsor_accepted":
+            if r["value"] not in ("yes", "no"):
+                raise MeasureError(path, n, item, "must be yes or no (lowercase)")
+            ev[item] = r["value"]
+        else:
+            ev[item] = int(want(path, n, item, r["value"], INT_RE, "whole number without separators"))
+        lines[item] = n
+    for item in EVIDENCE_ITEMS:
+        if item not in ev:
+            raise MeasureError(path, 0, "file", "missing item " + item)
+    for item in ("findings_contained_2_days", "findings_reached_outside_pilot"):
+        if ev[item] > ev["findings_reported"]:
+            raise MeasureError(path, lines[item], item, "greater than findings_reported")
+    return ev
+
+
+def week_status(v):
+    if v is None:
+        return "no row"
+    if v["responses"] < 5:
+        return "fewer than 5 responses"
+    ok = Fraction(v["used_yes"], v["sent"]) >= Fraction(3, 10) and Fraction(v["responses"], v["sent"]) >= Fraction(1, 2)
+    return "met" if ok else "not met"
+
+
+def run_stopgo(args):
+    try:
+        weeks = load_pulse(args.pulse)
+        ev = load_evidence(args.evidence)
+        tasks = load_pairs(args.pairs)
+        prices = load_prices(args.prices)
+        missing = sorted(t["model_line"] for t in tasks.values() if t["tokens"] and t["model"] not in prices)
+        if missing:
+            raise MeasureError(args.pairs, missing[0], "model", "no price row for this model in the prices file")
+        over = load_overhead(args.overhead, args.root, tasks)
+    except MeasureError as e:
+        sys.stderr.write(str(e) + "\n")
+        return 2
+    results = [analyse(task, t, prices, over.get(task)) for task, t in sorted(tasks.items())]
+    good_skills = sorted({over[r["task"]]["skill"] for r in results
+                          if r["verdict"] == "PASS" and r.get("net_median", 0) > 0 and r["task"] in over})
+    w_max = max(weeks)
+    ready = w_max == 4
+    lines, crit = [], []
+    if ready:
+        statuses = {w: week_status(weeks.get(w)) for w in WINDOW}
+        met = sum(1 for st in statuses.values() if st == "met")
+        crit.append(("Weekly use", met >= 2, "%d of 3 weeks met (weeks 2-4; needs 2)" % met))
+    else:
+        crit.append(("Weekly use", None, "not ready: pulse has weeks up to %d of 4" % w_max))
+    crit.append(("Outside contributions", ev["noncoauthor_merged_prs"] >= 3,
+                 "%d merged pull requests from members who are not co-authors (needs 3)" % ev["noncoauthor_merged_prs"]))
+    crit.append(("Measured savings", len(good_skills) >= 4,
+                 "%d skills with token PASS and net POSITIVE (needs 4)" % len(good_skills)))
+    contained = ev["findings_contained_2_days"] == ev["findings_reported"] and ev["findings_reached_outside_pilot"] == 0
+    crit.append(("Findings contained", contained, "%d reported, %d contained within 2 working days, %d reached outside the pilot" % (
+        ev["findings_reported"], ev["findings_contained_2_days"], ev["findings_reached_outside_pilot"])))
+    crit.append(("Sponsor", ev["sponsor_accepted"] == "yes", "sponsor accepted: %s" % ev["sponsor_accepted"]))
+    failing = [c[0] for c in crit if c[1] is False]
+    if not ready:
+        verdict = "NOT READY: decide at week 4 (the pulse has weeks up to %d)." % w_max
+    elif failing:
+        verdict = "NO-GO: failed " + ", ".join(failing) + "."
+    else:
+        verdict = "GO: all five criteria met."
+    lines.append(verdict)
+    lines.append("")
+    for name, ok, detail in crit:
+        lines.append("%s %s: %s" % ({True: "PASS", False: "FAIL", None: "NOT READY"}[ok], name, detail))
+    if ready:
+        lines.append("")
+        lines.append("Pulse by week:")
+        for w in WINDOW:
+            lines.append("  week %d: %s" % (w, statuses[w]))
+        if args.counts:
+            lines.append("team totals: pilot channel only")
+            for w in WINDOW:
+                v = weeks.get(w)
+                if v is not None and v["responses"] >= 5:
+                    lines.append("  week %d: sent %d, responses %d (%s%%), used %d (%s%% of sent)" % (
+                        w, v["sent"], v["responses"], fmt(Fraction(v["responses"] * 100, v["sent"]), 1),
+                        v["used_yes"], fmt(Fraction(v["used_yes"] * 100, v["sent"]), 1)))
+    if ready and failing:
+        lines.append("")
+        lines.append("Rerun weeks 1-4 once with the fixes; a second miss means stop and share the results internally.")
+    lines.append("")
+    lines.append("skills counted: %s" % (", ".join(good_skills) or "none"))
+    lines.append("evidence as entered by the champion; not checked.")
+    out = "\n".join(lines) + "\n"
+    buf = getattr(sys.stdout, "buffer", None)
+    if buf is not None:
+        buf.write(out.encode("utf-8"))
+        buf.flush()
+    else:
+        sys.stdout.write(out)
+    return 0
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="skillbook.py")
@@ -1063,16 +1197,23 @@ def main(argv=None):
     m.add_argument("--prices", required=True)
     m.add_argument("--overhead")
     m.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+    g = sub.add_parser("stopgo", help="the Phase 1 week-4 stop/go report")
+    for flag in ("--pulse", "--evidence", "--pairs", "--prices", "--overhead"):
+        g.add_argument(flag, required=True)
+    g.add_argument("--counts", action="store_true", help="also print per-week team totals (pilot channel only)")
+    g.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
     try:
         args = ap.parse_args(argv)
     except SystemExit:
         return 2
-    if args.cmd not in ("lint", "catalog", "measure"):
+    if args.cmd not in ("lint", "catalog", "measure", "stopgo"):
         ap.print_usage(sys.stderr)
         return 2
     try:
         if args.cmd == "measure":
             return run_measure(args)
+        if args.cmd == "stopgo":
+            return run_stopgo(args)
         if args.cmd == "catalog":
             if not os.path.isdir(os.path.join(args.root, "skills")):
                 sys.stderr.write("usage error: %s has no skills/ folder\n" % args.root)

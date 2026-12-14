@@ -1,0 +1,10 @@
+NOT READY: decide at week 4 (the pulse has weeks up to 3).
+
+NOT READY Weekly use: not ready: pulse has weeks up to 3 of 4
+PASS Outside contributions: 3 merged pull requests from members who are not co-authors (needs 3)
+PASS Measured savings: 4 skills with token PASS and net POSITIVE (needs 4)
+PASS Findings contained: 0 reported, 0 contained within 2 working days, 0 reached outside the pilot
+PASS Sponsor: sponsor accepted: yes
+
+skills counted: a-b, a1, ab, c1
+evidence as entered by the champion; not checked.

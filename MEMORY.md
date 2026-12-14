@@ -185,6 +185,21 @@ No archives yet — first phase in progress.
   artifacts: (this commit) scripts/skillbook.py, tests/test_measure.py, tests/golden/measure_template.txt, docs/MEASURE.md, F10 spec/ledger
   next: merge + push; dashboard; F21
 
+- [F10-004] 2026-12-14T17:45:00Z  status: done
+  what: CI run for F10 merge e16dd94 on main: gate, tests ubuntu, tests windows all success
+  artifacts: origin/main e16dd94
+  next: F21
+
+- [F21-001] 2026-12-14T18:30:00Z  status: done
+  what: F21 stopgo: spec rev 3 frozen after round 1 + combined rounds 2/3 (deviation recorded: 2 and 3 in one reviewer pass); implemented (week window 2-4, NOT READY, privacy-safe default output, --counts, distinct skills, evidence grammar, file order); tests/test_stopgo.py 13 OK; mutants GT30, RESP_GT5, LAST3PRESENT, COUNTS_DEFAULT killed; templates/stopgo; .gitignore pulse.csv; full suite OK
+  artifacts: (this commit) scripts/skillbook.py, tests/test_stopgo.py, tests/golden/stopgo_template.txt, templates/stopgo/, .gitignore, F21 spec/ledger
+  next: independent audit, merge, push
+
+- [F21-002] 2026-12-14T19:00:00Z  status: done
+  what: F21 audit PASS WITH FINDINGS applied; tests/test_stopgo.py 19 OK with GO/NOT READY/NO-GO goldens and subprocess exits; non-UTF-8 SKILL.md exit 2 in measure and stopgo; full suite OK
+  artifacts: (this commit) scripts/skillbook.py, tests/test_stopgo.py, tests/golden/stopgo_*.txt, F21 ledger
+  next: merge + push; F19
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
