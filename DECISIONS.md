@@ -52,3 +52,12 @@ and update the old ADR's Status to `superseded-by-ADR-MMM`.
   - Company catalog as a claude.ai artifact on the user's personal account — rejected: colleagues outside the owner's claude.ai org cannot write ratings, and internal skill details would sit on a personal external account.
 - Consequences: PLAYBOOK v0.6 install script, packs and hash checks are not needed for Cursor users. Only Cursor users are served. One marketplace per Cursor team; no org-level marketplace yet. The control-room artifact stays the project dashboard and holds no Synopsys skill content.
 - Related: ADR-003, docs/CURSOR_FEASIBILITY.md, BLK-002
+
+## [ADR-005] Proportional lifecycle per feature type
+- Date: 2026-12-14
+- Status: accepted
+- Context: The user asked to follow project_execution_prompt.md and to keep building every feature one at a time. Many remaining features are documents or templates; the framework's own principles 18–19 tie verification depth to risk and forbid infrastructure added only to satisfy terminology.
+- Decision: Code features (measurement tool, stop/go calculator, CI) get the full lifecycle: spec, three critique rounds, frozen contract, tests, mutation, sign-off validator, independent audit. Document/template features get a short spec, tests that assert required content, and one independent review. Change requests to signed-off code get tests-first plus one combined review and audit (as F05-CR1).
+- Alternatives considered: three plan rounds for every document — rejected as manufactured review; no review for documents — rejected, they carry the safety rules.
+- Consequences: Each feature's `.engineering/requirements/<ID>/` records which path it took.
+- Related: docs/FEATURE_TRIAGE.md, F05-CR1

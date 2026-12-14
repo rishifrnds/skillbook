@@ -120,19 +120,28 @@ No archives yet — first phase in progress.
   artifacts: (this commit) scripts/skillbook.py, tests/test_lint.py, tests/test_catalog.py, F05 defects/ledger
   next: sign-off both validators, merge, dashboard
 
+- [P1-014] 2026-12-14T12:30:00Z  status: done
+  what: User chose to push to the PUBLIC GitHub repo (asked; answer "Push to the public repo"); secret scan clean; main + 3 feature branches pushed; feature triage + ADR-005 (proportional lifecycle)
+  artifacts: (this commit) docs/FEATURE_TRIAGE.md, DECISIONS.md ADR-005; origin/main 895d8af
+  next: F08
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
 ## Pending Steps
-<!-- Ordered. Strip top and move to In-Flight when starting. -->
+<!-- Ordered per docs/FEATURE_TRIAGE.md. One feature per branch; merge to main and push after sign-off. -->
 
-1. [P1-007] User runs days 1-2 of the test in docs/CURSOR_FEASIBILITY.md "Readiness" (publish, install, sync, unpublish, token view)
-1b. [P1-007c] Claude builds skill template, 3 Lane A skills, skillbook.py lint, catalog generator (on user go-ahead)
-2. [P1-008] Accept or revise ADR-004 from the results; playbook v0.7 replaces install script/packs with the Cursor marketplace
-3. [P1-009] Marketplace repo layout for Cursor import (plugin manifest + skills/), with branch protection and the §7a PR checklist
-4. [P1-010] skillbook.py lint for the marketplace repo (+ tests with a planted bad skill)
-5. [P1-011] Catalog generator: CATALOG page from the repo, one issue/discussion per skill for ratings and reviews
-6. [P1-012] 3 Lane A example skills published through the chosen mode
+1. [F08] PR reviewer checklist + CODEOWNERS
+2. [F17] CONTRIBUTING.md author guide
+3. [F14] CI workflow (lint, catalog --check, tests)
+4. [F10/F11] Token measurement tool
+5. [F21] Stop/go calculator
+6. [F19] Pulse form text + anonymous aggregation
+7. [F20] Incident route
+8. [F13] INSTALL.md for Cursor
+9. [F16] Seed skills to 15-20 (Lane A)
+10. [F22] Phase 2 sign-off package draft
+Blocked on people: F01, F15, F18, Cursor/host confirms. Deferred by playbook: F23-F30.
 
 ## Current Phase
 Phase 1: Foundation + playbook Phase 0 kit (no-admin, local-first)
