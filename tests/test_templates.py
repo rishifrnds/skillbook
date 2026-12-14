@@ -264,7 +264,7 @@ class TestInstall(unittest.TestCase):
         self.assertIn("| Cursor (Teams/Enterprise, team marketplace) |", self.t)
 
     def test_cursor_steps_marked_confirm(self):
-        for qid in ("B3", "B4", "B5", "D2", "E5"):
+        for qid in ("B7", "B5", "D2", "D4", "E5"):
             self.assertIn(qid, self.t)
         for line in self.t.splitlines():
             if "Cursor" in line and any(w in line for w in ("menu", "path", "labels", "update")):
@@ -272,7 +272,14 @@ class TestInstall(unittest.TestCase):
 
     def test_rules_and_links(self):
         for phrase in ["Do not use Cursor's Publish button", "docs/MEASURE.md", "CONTRIBUTING.md", "docs/CURSOR_QUESTIONS.md",
-                       "docs/INCIDENTS.md", "NO TOKEN CLAIM", "Install only the skills you use"]:
+                       "docs/INCIDENTS.md", "NO TOKEN CLAIM", "Install only the skills you use", "proposed until the hands-on check",
+                       "Cursor enters pilot scope when", "name the skill in your request", "Paste `tests/example-input.md`",
+                       "`verified_tool`, `verified_model`, `verified_date`"]:
+            self.assertIn(phrase, self.t)
+        self.assertNotIn("e.g. a `skills` folder", self.t)
+        qs = read("docs", "CURSOR_QUESTIONS.md")
+        self.assertIn("| B7 |", qs)
+        for phrase in []:
             self.assertIn(phrase, self.t)
 
     def test_contributing_link_resolves(self):

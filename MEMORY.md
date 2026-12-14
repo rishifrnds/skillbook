@@ -225,6 +225,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) INSTALL.md, tests/test_templates.py, F13 spec
   next: review, merge, push
 
+- [F13-002] 2026-12-14T21:00:00Z  status: done
+  what: F13 review PASS WITH FINDINGS applied (question ids corrected, invented path removed, E5 cell honest, ADR-004 proposed, new question B7 added); template tests OK
+  artifacts: (this commit) INSTALL.md, docs/CURSOR_QUESTIONS.md (B7), tests/test_templates.py, F13 spec
+  next: merge + push; F16 seed skills
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
