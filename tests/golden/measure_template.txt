@@ -1,0 +1,16 @@
+task notes-to-actions: PASS
+  pairs 8 of 8, model model-a, skill ran first in 4/8
+  skill cheaper 7, dearer 1, equal 0; sign test p = 9/256 (0.035156)
+  saving per use USD: median 0.007800, mean 0.006506
+  human turns saved (median) 1.0; checks passed prompt 63, skill 64; capped and failed prompt 1, skill 0
+  net weekly saving USD (estimate: input price, once per session, chars/4): median 0.036420, mean 0.029951 -> POSITIVE
+  PASS: skill cheaper in 7 of 8 paired runs (3.5% likely by chance alone; exact 9/256); checks not lower.
+
+task status-update: NO TOKEN CLAIM
+  pairs 8 of 8, model model-b, skill ran first in 4/8
+  cost: n/a (no token claim); sign test p = n/a
+  human turns saved (median) 3.5; checks passed prompt 40, skill 48; capped and failed prompt 8, skill 0
+  NO TOKEN CLAIM: the tool showed no token split; checks and turns only.
+
+token PASS with net POSITIVE: 1 of 2 tasks
+prices as entered by the measurer: model-a (2026-12-01); not checked.

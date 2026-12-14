@@ -165,6 +165,26 @@ No archives yet — first phase in progress.
   artifacts: (this commit) MEMORY.md
   next: merge, push, watch first main run
 
+- [F14-004] 2026-12-14T15:40:00Z  status: done
+  what: First push-to-main CI run 49222058492 on a06082b (F14 merge): gate success, tests ubuntu success, tests windows success. Narrowed trigger verified. F14 signed off (pull_request path, forks, company host remain unverified/Confirm).
+  artifacts: origin/main a06082b; dashboard F14 verified
+  next: F10/F11 measurement tool (critique round 1 running)
+
+- [F10-001] 2026-12-14T16:10:00Z  status: done
+  what: F10/F11 measure: spec rev 3 after critique rounds 1-2 (18 findings: ties as non-wins, exactly 8 pairs, disjoint token columns, Fraction arithmetic, literal sign-test table, number/CSV grammar, sentinel error test); round 3 running
+  artifacts: (this commit) .engineering/requirements/F10/
+  next: round 3, freeze, implement
+
+- [F10-002] 2026-12-14T17:00:00Z  status: done
+  what: measure implemented (Fraction arithmetic, strict CSV, NO TOKEN CLAIM, plain verdicts, k-of-m footer); templates/measurements/ (7 of 8 -> PASS p=9/256), docs/MEASURE.md; tests/test_measure.py 27 OK; ad hoc mutants K_PLUS1, N_EXCL_TIES, COLSWAP_IN_OUT, MED_LOWER, MED_AS_MEAN all killed; full discovery OK
+  artifacts: (this commit) scripts/skillbook.py, tests/test_measure.py, tests/golden/measure_template.txt, templates/measurements/, docs/MEASURE.md, F10 spec rev 4 + ledger
+  next: independent audit, merge, push
+
+- [F10-003] 2026-12-14T17:40:00Z  status: done
+  what: F10 audit PASS WITH FINDINGS (template recomputed by hand = golden); 6 defects fixed, 8 test gaps closed; tests/test_measure.py 35 OK; full discovery OK
+  artifacts: (this commit) scripts/skillbook.py, tests/test_measure.py, tests/golden/measure_template.txt, docs/MEASURE.md, F10 spec/ledger
+  next: merge + push; dashboard; F21
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

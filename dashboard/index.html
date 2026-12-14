@@ -340,11 +340,11 @@ const FEATURES=[
 ['F07','skillbook.py install <pack>: from release tag, verify first','Delivery','P0','planned','§5'],
 ['F08','PR reviewer checklist (all PLAYBOOK §7a items) and CODEOWNERS; real handles to confirm','Governance','P0','verified','§7a'],
 ['F09','3 Lane A skills with pre-registered checks and saved-prompt baselines','Content','P0','implemented','§9 P0'],
-['F10','Paired-run measurement: 8 coin-flip pairs, price-weighted tokens, sign test','Analytics','P0','planned','§9 P0 step 5'],
-['F11','RESULT.md one-page Phase 0 result','Analytics','P0','planned','§9 P0 step 6'],
+['F10','Paired-run measurement: skillbook.py measure (8 pairs, price-weighted, sign test, net saving)','Analytics','P0','verified','§9 P0 step 5'],
+['F11','RESULT reporting: plain verdicts, k-of-m footer, docs/MEASURE.md + template (real RESULT.md needs a real Phase 0)','Analytics','P0','implemented','§9 P0 step 6'],
 ['F12','skillbook.py catalog: CATALOG.md with per-skill rate/review links','Catalog','P1','verified','§5'],
 ['F13','INSTALL.md matrix incl. "shows token usage?" per tool','Delivery','P1','planned','§5'],
-['F14','Approved secret scanner as CI check or reviewer-run','Gate','P1','planned','§7a'],
+['F14','CI on GitHub: gate from main vs the change, tests on Linux and Windows (secret scanner awaits Synopsys choice)','Gate','P1','verified','§7a'],
 ['F15','Protected repo, CODEOWNERS = co-authors + security contact','Governance','P1','planned','§7a item 4'],
 ['F16','15-20 seed skills in open lanes; packs/starter.txt (max 6)','Content','P1','planned','§9 P1 step 4'],
 ['F17','CONTRIBUTING.md one-page author guide (recorded authoring session still to do)','Enablement','P1','verified','§9 P1 step 5'],
@@ -363,7 +363,7 @@ const FEATURES=[
 ['F30','Ratings in catalog','Enablement','P4','planned','§9 P4']
 ];
 const DOCS=[
-['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done'],['Catalog F12: signed off (PASS); lint rule E-CATALOGTEXT added (rules 2), 218 tests','done'],['Lint gate F05: 178 tests, every mutation caught, independent audit passed','done']
+['Research: own findings, Scrapy findings, 40-item evidence ledger','done'],['Competitors CSV (34 options)','done'],['Generic playbook v0.2','done'],['Synopsys playbook v0.6 (3 review rounds)','done'],['Review notes, rounds 1-3','done'],['Landing page copy and 3 video scripts','done'],['State system and CLAUDE.md','done'],['This control room','done'],['Catalog F12: signed off (PASS); lint rule E-CATALOGTEXT added (rules 2), 218 tests','done'],['CI F14: green on Linux and Windows; negative runs prove the gate comes from main','done'],['Lint gate F05: 178 tests, every mutation caught, independent audit passed','done']
 ];
 const ISSUES=[
 ['ISS-19','Cursor documents no ratings, reviews or install counts: the catalog has to provide them','High','CURSOR_FEASIBILITY'],
@@ -396,7 +396,7 @@ Comms:[
 ['L-C4','Slot in a BU town hall or engineering all-hands'],
 ['L-C5','Short newsletter item each month with adoption numbers']],
 Distribution:[
-['L-D1','Internal Git repo with skills/, CODEOWNERS and the CI gate'],
+['L-D1','Internal Git repo with skills/, CODEOWNERS and the CI gate (done on GitHub; company host to confirm)'],
 ['L-D2','skillbook.py install <pack> for each approved AI tool'],
 ['L-D3','Generated catalog page on an already-approved internal host'],
 ['L-D4','Pack description-token budget set from Phase 0 data'],
@@ -404,7 +404,7 @@ Distribution:[
 ['L-D6','Claude Code marketplace.json if Claude Code is approved']],
 Analytics:[
 ['L-A1','North star: weekly active installers'],
-['L-A2','Paired-run token test: price-weighted, 7 of 8 pairs'],
+['L-A2','Paired-run token test: price-weighted, 7 of 8 pairs (tool done: skillbook.py measure)'],
 ['L-A3','Anonymous weekly pulse, team totals only'],
 ['L-A4','Human turns per task as the productivity proxy'],
 ['L-A5','Reuse ratio: installs per published skill'],
