@@ -220,6 +220,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) docs/INCIDENTS.md, .github/ISSUE_TEMPLATE/incident.md, tests/test_templates.py, F20 spec
   next: merge + push; F13
 
+- [F13-001] 2026-12-14T20:40:00Z  status: done
+  what: INSTALL.md (marketplace install, update/remove, try locally before PR, no Publish for shared skills, install matrix with Confirm cells, what measure needs); content tests; review running
+  artifacts: (this commit) INSTALL.md, tests/test_templates.py, F13 spec
+  next: review, merge, push
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

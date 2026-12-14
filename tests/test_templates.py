@@ -251,3 +251,30 @@ class TestIncidents(unittest.TestCase):
 
     def test_length(self):
         self.assertLessEqual(len(self.doc.splitlines()), 70)
+
+
+class TestInstall(unittest.TestCase):
+    def setUp(self):
+        self.t = read("INSTALL.md")
+
+    def test_matrix_columns_match_playbook(self):
+        self.assertIn("| Tool | Supports Agent Skills? | User path | Project path | Shows token usage? | Verified by and date |", self.t)
+        pb = read("docs", "PLAYBOOK.md")
+        self.assertIn("tool | supports Agent Skills? | user path | project path | shows token usage? | verified by and date", pb)
+        self.assertIn("| Cursor (Teams/Enterprise, team marketplace) |", self.t)
+
+    def test_cursor_steps_marked_confirm(self):
+        for qid in ("B3", "B4", "B5", "D2", "E5"):
+            self.assertIn(qid, self.t)
+        for line in self.t.splitlines():
+            if "Cursor" in line and any(w in line for w in ("menu", "path", "labels", "update")):
+                self.assertIn("Confirm", line, line)
+
+    def test_rules_and_links(self):
+        for phrase in ["Do not use Cursor's Publish button", "docs/MEASURE.md", "CONTRIBUTING.md", "docs/CURSOR_QUESTIONS.md",
+                       "docs/INCIDENTS.md", "NO TOKEN CLAIM", "Install only the skills you use"]:
+            self.assertIn(phrase, self.t)
+
+    def test_contributing_link_resolves(self):
+        self.assertIn("INSTALL.md", read("CONTRIBUTING.md"))
+        self.assertTrue(os.path.exists(os.path.join(REPO, "INSTALL.md")))
