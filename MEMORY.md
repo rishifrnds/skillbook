@@ -230,6 +230,16 @@ No archives yet — first phase in progress.
   artifacts: (this commit) INSTALL.md, docs/CURSOR_QUESTIONS.md (B7), tests/test_templates.py, F13 spec
   next: merge + push; F16 seed skills
 
+- [F16-001] 2026-12-14T21:20:00Z  status: done
+  what: 12 Lane A seed skills drafted (15 total); lint 0 errors, only expected flags, no duplicates; CATALOG.md regenerated; seed-skill tests; reviewer pass running
+  artifacts: (this commit) skills/*, registry/*, CATALOG.md, tests/test_templates.py, F16 spec
+  next: review, merge, push
+
+- [F16-002] 2026-12-14T21:45:00Z  status: done
+  what: F16 reviewer pass PASS WITH FINDINGS applied (blocker: email-reply-drafter untrusted input); 15 Lane A skills lint 0 errors; catalog current; full suite OK. Skills remain drafts (owners placeholder, unverified) until co-authors run them in Cursor.
+  artifacts: (this commit) skills/*, registry/*, CATALOG.md, F16 spec
+  next: merge + push; F22 sign-off package
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

@@ -285,3 +285,26 @@ class TestInstall(unittest.TestCase):
     def test_contributing_link_resolves(self):
         self.assertIn("INSTALL.md", read("CONTRIBUTING.md"))
         self.assertTrue(os.path.exists(os.path.join(REPO, "INSTALL.md")))
+
+
+class TestSeedSkills(unittest.TestCase):
+    """REQ-F16: 15 Lane A seed skills; lint clean apart from expected flags."""
+
+    def test_count_lanes_and_flags(self):
+        import subprocess, sys, json
+        names = sorted(os.listdir(os.path.join(REPO, "skills")))
+        self.assertGreaterEqual(len(names), 15)
+        script = os.path.join(REPO, "scripts", "skillbook.py")
+        p = subprocess.run([sys.executable, script, "lint", "--json"], capture_output=True, cwd=REPO)
+        self.assertEqual(p.returncode, 0)
+        doc = json.loads(p.stdout)
+        unexpected = [f for f in doc["findings"] if f["code"] not in ("F-PLACEHOLDER", "F-UNVERIFIED", "I-TOKENS")
+                      and not (f["code"] == "F-INJECT" and f["path"] == "skills/pr-description-from-diff/tests/example-input.md")]
+        self.assertEqual(unexpected, [])
+        for n in names:
+            reg = read("registry", n + ".yaml")
+            dom = re.search(r"^domain: (\S+)", reg, re.M).group(1)
+            self.assertIn(dom, {"writing", "code-review", "scripting", "data-analysis", "it-and-admin"}, n)  # Lane A only
+            exp = read("skills", n, "tests", "expected.md")
+            self.assertGreaterEqual(exp.count("- [ ] "), 4, n)
+            self.assertTrue(read("skills", n, "tests", "example-input.md").startswith("Source: synthetic"), n)

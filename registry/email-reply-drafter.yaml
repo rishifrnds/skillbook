@@ -1,0 +1,10 @@
+owner: program-lead
+backup_owner: tbd
+domain: writing
+reads_untrusted_input: yes
+touches_private_data: none
+outbound: none
+executes: no
+verified_tool:
+verified_model:
+verified_date:
