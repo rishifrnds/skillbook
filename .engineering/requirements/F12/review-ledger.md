@@ -24,7 +24,7 @@
 | R2-08 | 2 | low | tmp leftover committable | .gitignore entry + test | ACCEPTED_AND_FIXED |
 | R2-09 | 2 | low | Case-insensitive www; cfg edge exits | Specified | ACCEPTED_AND_FIXED |
 | R3-01 | 3 | high | Summary and counts conflict on every PR; misleading token total | F002 removed; index without counts | ACCEPTED_AND_FIXED |
-| R3-02 | 3 | high | F010 should also be a lint error at author time | Catalog backstop kept; lint rule change pending user decision (changes signed-off F05 rules) | BLOCKED — user decision |
+| R3-02 | 3 | high | F010 should also be a lint error at author time | User approved 2026-12-14: lint E-CATALOGTEXT (F05-CR1, rules 2) via shared check; catalog backstop kept | ACCEPTED_AND_FIXED |
 | R3-03 | 3 | medium | F010 false refusals; advice | Rewording advice; registry template comment | ACCEPTED_AND_FIXED |
 | R3-04 | 3 | high | No carrier for --check without CI | PR template line; stale-page sentence | ACCEPTED_AND_FIXED |
 | R3-05 | 3 | medium | GitLab URL yields wrong links | GitHub-only stated; Confirm row | ACCEPTED_AND_FIXED |

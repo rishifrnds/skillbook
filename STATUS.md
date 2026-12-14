@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T11:10:00Z_
+_Last updated: 2026-12-14T12:15:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T11:10:00Z_
 - Lock held: yes
 
 ## Right now
-REQ-F12 catalog signed off CONDITIONAL and merged; waiting on user decision R3-02.
+F05-CR1 merged: lint rules 2; F12 sign-off PASS; F05 CONDITIONAL (Cursor confirm items).
 
 ## Active step
 - Step ID: none (F05-006 done)

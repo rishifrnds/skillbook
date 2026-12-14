@@ -6,7 +6,7 @@
    "pass": true
   },
   {
-   "detail": "209 tests, 0 skipped",
+   "detail": "218 tests, 0 skipped",
    "gate": "catalog suite + lint regression",
    "pass": true
   },
@@ -21,7 +21,7 @@
    "pass": true
   },
   {
-   "detail": "summary: 0 errors, 13 flags, 3 skills (lint 1.0, rules 1)",
+   "detail": "summary: 0 errors, 13 flags, 3 skills (lint 1.0, rules 2)",
    "gate": "live skills/: lint exit 0",
    "pass": true
   },
@@ -42,15 +42,13 @@
   }
  ],
  "hashes": {
-  "CATALOG.md": "b7ea0acd603e1b9e",
-  "scripts/skillbook.py": "8a4146559b890552",
-  "tests/test_catalog.py": "bf364a324d90fe59",
-  "tests/test_catalog_mutation.py": "369945dc7f99b404"
+  "CATALOG.md": "7c033d8605fdb169",
+  "scripts/skillbook.py": "714d58d7c7969412",
+  "tests/test_catalog.py": "dc5e72533d48308f",
+  "tests/test_catalog_mutation.py": "055c1882b53a9ffb"
  },
- "pending_outside_approval": [
-  "R3-02: Catalog backstop kept; lint rule change pending user decision (changes signed-off F05 rules)"
- ],
+ "pending_outside_approval": [],
  "python": "3.12.13",
  "requirement": "F12",
- "verdict": "CONDITIONAL"
+ "verdict": "PASS"
 }
