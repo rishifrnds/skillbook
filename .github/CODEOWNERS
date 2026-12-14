@@ -1,0 +1,14 @@
+# Who must approve changes. GitHub applies the LAST matching rule.
+# Replace @rishifrnds with the pilot co-authors' and the security contact's GitHub handles (Confirm).
+
+# Default: any co-author reviews skills, registry files, docs and the catalog.
+*                     @rishifrnds
+
+# The gate itself: lint/catalog code, its tests and its tooling (spec F05 rev 5 amendment 3).
+/scripts/             @rishifrnds
+/tests/               @rishifrnds
+/tooling/             @rishifrnds
+/.github/             @rishifrnds
+
+# Scripts inside skills: the security contact must approve (PLAYBOOK §4).
+/skills/*/scripts/    @rishifrnds

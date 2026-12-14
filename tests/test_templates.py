@@ -1,0 +1,130 @@
+"""Content tests for repo templates (REQ-F08 and later document features)."""
+import os
+import re
+import unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read(*parts):
+    with open(os.path.join(REPO, *parts), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def playbook_reviewer_bullets():
+    text = read("docs", "PLAYBOOK.md")
+    block = text.split("**Reviewer checklist**", 1)[1].split("\n4. ", 1)[0]
+    return [l.strip()[2:] for l in block.splitlines() if l.strip().startswith("- ")]
+
+
+def norm(s):
+    return re.sub(r"\s+", " ", s.replace("`", "").strip(" .;").lower())
+
+
+# Deliberate rewordings: PLAYBOOK clause -> wording used in the template
+REWORDED = {
+    "i read every file in the folder, not just the diff": "i read every file in the skill folder, not just the diff",
+    "for lane b, every technical claim traces to a public source in references/":
+        "every technical claim traced to a public source in references/",
+    "allowed-tools read-only": "allowed-tools is read-only",
+}
+
+
+class TestPrTemplate(unittest.TestCase):
+    def setUp(self):
+        self.t = read(".github", "pull_request_template.md")
+        self.boxes = [norm(l[6:]) for l in self.t.splitlines() if l.startswith("- [ ] ")]
+
+    def test_every_clause_of_every_playbook_reviewer_item_is_in_a_checkbox(self):
+        bullets = playbook_reviewer_bullets()
+        self.assertEqual(len(bullets), 10, "PLAYBOOK §7a.3 changed: update the PR template and this test")
+        for b in bullets:
+            for clause in (norm(c) for c in b.split(";")):
+                want = REWORDED.get(clause, clause)
+                self.assertTrue(any(want in box for box in self.boxes), "missing clause: " + clause)
+
+    def test_instructions_are_code_box_is_complete(self):
+        box = next(b for b in self.boxes if "instructions are code" in b)
+        for word in ["install", "fetch", "send data out", "permissions", "settings", "hooks", "other skills",
+                     "confirmations", "hide actions", "body, references, examples and frontmatter"]:
+            self.assertIn(word, box)
+
+    def test_reviewer_evidence_rules(self):
+        self.assertIn('any "no" or "unsure" blocks the merge', self.t)
+        first = next(b for b in self.boxes if "secret scanner" in b)
+        self.assertIn("from origin/main against this pull request's head", first)
+        self.assertIn("an approval without that output is invalid", first)
+        self.assertIn("into your approving review, not this description", self.t)
+        self.assertTrue(any("every lint flag is explained" in b for b in self.boxes))
+
+    def test_script_conditions_box(self):
+        box = next(b for b in self.boxes if "if the skill has scripts/" in b)
+        for phrase in ["standard library only", "pinned with hashes", "sca", "no network", "no install at runtime",
+                       "stated output folder", "no obfuscation", "under 300 lines", "security contact and one co-author"]:
+            self.assertIn(phrase, box)
+
+    def test_author_checks(self):
+        for phrase in ["skillbook.py lint exits 0", "catalog --check exits 0", "verified_tool, verified_model, verified_date"]:
+            self.assertTrue(any(phrase in b for b in self.boxes), phrase)
+
+    def test_playbook_says_gate_runs_from_main(self):
+        self.assertIn("from `origin/main` against the PR head", read("docs", "PLAYBOOK.md"))
+
+
+def codeowners_regex(pattern):
+    """GitHub CODEOWNERS (gitignore-style) subset: leading / anchors, * = one segment part, trailing / = directory."""
+    anchored = pattern.startswith("/") or "/" in pattern.rstrip("/")
+    p = pattern.strip("/")
+    rx = re.escape(p).replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
+    if pattern == "*":
+        return re.compile(r".*")
+    if pattern.endswith("/"):
+        rx += r"/.*"
+    else:
+        rx += r"(/.*)?"
+    return re.compile(rx if anchored else r"(.*/)?" + rx)
+
+
+class TestCodeowners(unittest.TestCase):
+    def setUp(self):
+        self.rules = []
+        for line in read(".github", "CODEOWNERS").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                pattern, *owners = line.split()
+                self.rules.append((pattern, owners))
+
+    def owners_for(self, path):
+        hit = None
+        for pattern, owners in self.rules:  # last match wins
+            if codeowners_regex(pattern).fullmatch(path):
+                hit = (pattern, owners)
+        return hit
+
+    def test_matcher_semantics(self):
+        self.assertTrue(codeowners_regex("/skills/*/scripts/").fullmatch("skills/a/scripts/sub/x.py"))
+        self.assertFalse(codeowners_regex("/skills/*/scripts/").fullmatch("skills/a/b/scripts/x.py"))
+        self.assertFalse(codeowners_regex("/skills/*/scripts/").fullmatch("skills/a/Scripts/x.py"))
+        self.assertFalse(codeowners_regex("/scripts/").fullmatch("skills/a/scripts/x.py"))
+
+    def test_rules_have_owners(self):
+        self.assertTrue(self.rules)
+        for pattern, owners in self.rules:
+            self.assertTrue(owners and all(re.fullmatch(r"@[A-Za-z0-9-]+(/[A-Za-z0-9-]+)?", o) for o in owners), pattern)
+
+    def test_protected_paths(self):
+        cases = {"README.md": "*", "scripts/skillbook.py": "/scripts/", "tests/test_lint.py": "/tests/",
+                 "tooling/gen_hidden_ranges.py": "/tooling/", ".github/CODEOWNERS": "/.github/",
+                 "skills/x/scripts/run.py": "/skills/*/scripts/", "skills/x/scripts/sub/y.py": "/skills/*/scripts/",
+                 "skills/x/SKILL.md": "*"}
+        for path, rule in cases.items():
+            self.assertEqual(self.owners_for(path)[0], rule, path)
+
+    @unittest.expectedFailure
+    def test_default_rule_has_two_distinct_owners(self):
+        """Expected to fail until the pilot co-authors' handles are confirmed (an author cannot approve their own PR)."""
+        self.assertGreaterEqual(len(set(self.owners_for("README.md")[1])), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
