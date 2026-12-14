@@ -145,6 +145,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) CONTRIBUTING.md, tests/test_templates.py, F17 spec
   next: merge + push; F14 CI
 
+- [F14-001] 2026-12-14T14:30:00Z  status: done
+  what: F14 CI: spec rev 4 frozen after 3 critique rounds (21 findings); gate.yml (gate from main vs PR head, node24 pinned actions, read-only token), golden-copy test; acceptance runs next
+  artifacts: (this commit) .github/workflows/gate.yml, tests/golden/gate.yml, tests/test_workflow.py, .engineering/requirements/F14/
+  next: push branch, record CI runs (positive + 2 negative)
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
