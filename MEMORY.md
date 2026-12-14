@@ -275,6 +275,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) tooling/commit-msg, tooling/commit-msg.ps1, tests/test_hook.py, AGENTS.md, docs/FEATURE_TRIAGE.md
   next: PR, CI on Linux and Windows, merge
 
+- [HANDOFF-001] 2026-12-15T01:00:00Z  status: done
+  what: docs/SNPS_HANDOFF.md: paste-ready prompt for an agent on the Synopsys network (no push, results by role, confidential detail kept in gitignored INTERNAL_NOTES.md) + RESULTS form covering env check, 10 Cursor checks, UI-created skill lint (R3-05), seed-skill runs, all CURSOR_QUESTIONS ids A1-H3, PLAYBOOK §3 P1-P10, people/approvals; test asserts every question id is asked
+  artifacts: (this commit) docs/SNPS_HANDOFF.md, .gitignore, README.md, tests/test_templates.py
+  next: PR, merge, build skillbook_handoff.zip from main
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

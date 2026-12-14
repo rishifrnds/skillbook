@@ -3,3 +3,4 @@ node_modules/
 .DS_Store
 pulse.csv
 measurements/pulse.csv
+INTERNAL_NOTES.md
