@@ -240,6 +240,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) skills/*, registry/*, CATALOG.md, F16 spec
   next: merge + push; F22 sign-off package
 
+- [F22-001] 2026-12-14T22:10:00Z  status: done
+  what: docs/SIGNOFF_PACKAGE.md Phase 2 sign-off draft; independent compliance review FAIL (overclaims: repo public, gate editable by PR, Unicode source, controls not in place) -> all 9 findings applied; tests assert overclaims stay out; template tests OK
+  artifacts: (this commit) docs/SIGNOFF_PACKAGE.md, tests/test_templates.py, F22 spec
+  next: merge + push; then only blocked items remain
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
