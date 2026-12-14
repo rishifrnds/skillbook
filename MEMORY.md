@@ -160,6 +160,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) .github/workflows/gate.yml, tests/golden/gate.yml
   next: audit, merge, push
 
+- [F14-003] 2026-12-14T15:20:00Z  status: done
+  what: F14 audit PASS WITH FINDINGS. Addenda: both OSes report expected failures=1 (test_templates two-owner Confirm); negative run 2 also failed the tests jobs (test_live_catalog_is_current). NOT verified: pull_request path (needs a PR, user OK), fork behaviour, company host (Confirm list in spec rev 4 §6); narrowed push-to-main trigger verified by the post-merge run below.
+  artifacts: (this commit) MEMORY.md
+  next: merge, push, watch first main run
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

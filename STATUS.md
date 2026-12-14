@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T15:00:00Z_
+_Last updated: 2026-12-14T15:20:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T15:00:00Z_
 - Lock held: yes
 
 ## Right now
-F14 acceptance passed on GitHub (positive + 2 negative runs); audit next.
+F14 audited; merging and watching first CI run on main.
 
 ## Active step
 - Step ID: none (F05-006 done)
