@@ -11,3 +11,7 @@ Revision 1 (2026-12-14). Path: document/template lifecycle (ADR-005). Source: PL
 - Author checks and the origin/main reviewer-run rule are present.
 - CODEOWNERS has a default rule and the four protected paths, each with at least one `@` owner, and the last matching rule for `skills/x/scripts/y` is the scripts rule (GitHub uses the last match).
 - One independent review of both files against PLAYBOOK §7a.
+
+## Review (independent, 2026-12-14): PASS WITH FINDINGS, all applied
+1. "permissions" and check scope restored in the instructions-are-code box. 2. "Approval without output is invalid"; reviewer copies checklist and output into the approving review. 3. §4 script-conditions box (replaces the separate security-contact box). 4. `/.github/` protected; expected-failure test for ≥2 default owners until handles are confirmed (Confirm: handles, "Do not allow bypassing" setting, security contact write access). 5. Tests: GitHub-style CODEOWNERS matcher (case-sensitive, one segment per `*`, nested scripts path) and clause-level PLAYBOOK checks; a deleted clause now fails.
+Result: 10 tests OK, 1 expected failure (the handles Confirm).

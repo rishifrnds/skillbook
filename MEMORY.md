@@ -130,6 +130,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) .github/pull_request_template.md, .github/CODEOWNERS, tests/test_templates.py, .engineering/requirements/F08/spec.md, docs/PLAYBOOK.md
   next: independent review, merge, push
 
+- [F08-002] 2026-12-14T13:10:00Z  status: done
+  what: F08 review PASS WITH FINDINGS applied; tests/test_templates.py 10 OK + 1 expected failure (default owners need 2 confirmed handles); clause deletion caught; full suite OK
+  artifacts: (this commit) .github/*, tests/test_templates.py, .engineering/requirements/F08/spec.md
+  next: merge + push F08; F17
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

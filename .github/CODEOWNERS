@@ -8,6 +8,7 @@
 /scripts/             @rishifrnds
 /tests/               @rishifrnds
 /tooling/             @rishifrnds
+/.github/             @rishifrnds
 
 # Scripts inside skills: the security contact must approve (PLAYBOOK §4).
 /skills/*/scripts/    @rishifrnds
