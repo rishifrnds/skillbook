@@ -24,6 +24,7 @@
 | B4 | Who can see a published skill: the whole Cursor team, or only certain groups? Are Team Access groups or distribution groups in use? | Whole team by default; admins can limit to groups synced by SCIM (Docs). Synopsys use unknown. |
 | B5 | Can a skill be installed by default or made Required for a group? (Enterprise only, per Cursor's forum.) | Yes: Default Off / Default On / Required per plugin (Docs); Required likely Enterprise. Member skills start opt-in. |
 | B6 | If there are several Cursor teams, can a skill published in one be seen in another? Is there any company-wide marketplace? | No cross-team marketplace (Docs). Moot if one team. |
+| B7 | Where are Cursor's personal and project skills folders on Windows and macOS, and what are the menu path and labels to install, update and uninstall a team-marketplace skill? | |
 
 ## C. Our own Git repo as the marketplace (must-have)
 | # | Question | Answer |
