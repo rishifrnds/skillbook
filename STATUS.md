@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T23:15:00Z_
+_Last updated: 2026-12-14T23:40:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,12 +8,12 @@ _Last updated: 2026-12-14T23:15:00Z_
 - Lock held: yes
 
 ## Right now
-F22 merged and pushed; remaining features blocked on people (see BLOCKERS.md).
+Writing AGENTS.md and human guides so Cursor agents can work on the repo; main is protected (F15), changes land by pull request.
 
 ## Active step
-- Step ID: none (F05-006 done)
-- Sub-state: idle
-- Started: 2026-12-13T16:40:19Z
+- Step ID: DOC-001
+- Sub-state: review running
+- Started: 2026-12-14T23:20:00Z
 
 ## Last commit
 - SHA: bbef030

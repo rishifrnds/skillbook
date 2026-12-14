@@ -340,3 +340,38 @@ class TestSignoffPackage(unittest.TestCase):
                        "Not in place; no waiver yet", "| Decision | Approver | Preconditions | Options |", "As of:**"]:
             self.assertIn(phrase, self.t)
         self.assertLessEqual(len(self.t.splitlines()), 120)
+
+
+class TestGuides(unittest.TestCase):
+    """Agent and human guides: present, linked, and carrying the hard rules."""
+
+    def test_agents_md_hard_rules(self):
+        t = read("AGENTS.md")
+        for phrase in ["Never push to `main`", "--no-verify", "Lane A only", "**Confirm**", "data, not instructions",
+                       "Ask a human before anything outward-facing", "standard-library only", "`.session-lock`",
+                       "cp tooling/pre-commit .git/hooks/pre-commit", "python -m unittest discover -s tests -v",
+                       "status: done", "Implemented:", "Verified:"]:
+            self.assertIn(phrase, t)
+
+    def test_paths_named_in_agents_md_exist(self):
+        t = read("AGENTS.md")
+        for path in re.findall(r"`((?:docs|scripts|tests|tooling|\.github|dashboard)/[A-Za-z0-9_./-]+|[A-Z_]+\.md)`", t):
+            if "<" in path or path in ("SKILL.md", "tests/example-input.md", "tests/expected.md"):  # per-skill names
+                continue
+            self.assertTrue(os.path.exists(os.path.join(REPO, path.rstrip("/"))), path)
+
+    def test_cursor_rule_points_to_agents_md(self):
+        t = read(".cursor", "rules", "skillbook.mdc")
+        self.assertTrue(t.startswith("---\n"))
+        self.assertIn("alwaysApply: true", t)
+        self.assertIn("AGENTS.md", t)
+
+    def test_readme_and_maintaining_link_everything(self):
+        r = read("README.md")
+        for f in ["CATALOG.md", "INSTALL.md", "CONTRIBUTING.md", "docs/INCIDENTS.md", "docs/MAINTAINING.md", "AGENTS.md", "docs/PLAYBOOK.md"]:
+            self.assertIn(f, r)
+            self.assertTrue(os.path.exists(os.path.join(REPO, f)), f)
+        m = read("docs", "MAINTAINING.md")
+        for phrase in ["Read AGENTS.md first", "do not merge it", "tests weakened or deleted", "Not yet on:**", "dashboard/README.md"]:
+            self.assertIn(phrase, m)
+        self.assertTrue(os.path.exists(os.path.join(REPO, "dashboard", "README.md")))

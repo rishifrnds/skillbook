@@ -255,6 +255,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) F15 spec, docs/SIGNOFF_PACKAGE.md, tests/test_templates.py
   next: from now on every merge goes through a PR with green checks
 
+- [DOC-001] 2026-12-14T23:40:00Z  status: done
+  what: guides for agents and humans: AGENTS.md (hard rules, setup, commands, workflow, state, parallel agents), .cursor/rules/skillbook.mdc, README.md, docs/MAINTAINING.md (roles, briefing template, reviewing agent PRs); TestGuides; full suite OK; review running
+  artifacts: (this commit) AGENTS.md, .cursor/rules/skillbook.mdc, README.md, docs/MAINTAINING.md, tests/test_templates.py
+  next: apply review, PR, merge
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
