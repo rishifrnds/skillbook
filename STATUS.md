@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T15:20:00Z_
+_Last updated: 2026-12-14T15:40:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T15:20:00Z_
 - Lock held: yes
 
 ## Right now
-F14 audited; merging and watching first CI run on main.
+F14 signed off and on main (CI green); F10 measurement tool in review.
 
 ## Active step
 - Step ID: none (F05-006 done)
