@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T12:30:00Z_
+_Last updated: 2026-12-14T12:50:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T12:30:00Z_
 - Lock held: yes
 
 ## Right now
-Working through docs/FEATURE_TRIAGE.md one feature at a time; starting F08.
+F08 built; independent review running.
 
 ## Active step
 - Step ID: none (F05-006 done)

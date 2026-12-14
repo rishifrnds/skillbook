@@ -125,6 +125,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) docs/FEATURE_TRIAGE.md, DECISIONS.md ADR-005; origin/main 895d8af
   next: F08
 
+- [F08-001] 2026-12-14T12:50:00Z  status: done
+  what: F08 PR reviewer checklist (all PLAYBOOK §7a.3 items + author checks + origin/main rule) and CODEOWNERS; PLAYBOOK §7a.5 updated to origin/main; tests/test_templates.py 6 OK (catches a removed checklist line)
+  artifacts: (this commit) .github/pull_request_template.md, .github/CODEOWNERS, tests/test_templates.py, .engineering/requirements/F08/spec.md, docs/PLAYBOOK.md
+  next: independent review, merge, push
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
