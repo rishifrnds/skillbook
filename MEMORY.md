@@ -200,6 +200,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) scripts/skillbook.py, tests/test_stopgo.py, tests/golden/stopgo_*.txt, F21 ledger
   next: merge + push; F19
 
+- [F19-001] 2026-12-14T19:20:00Z  status: done
+  what: docs/PULSE.md (questions verbatim, notice, form settings, weekly routine to PULSE.csv, retention, before-launch checklist); content tests incl. header contract read from skillbook.py; privacy review running
+  artifacts: (this commit) docs/PULSE.md, tests/test_templates.py, .engineering/requirements/F19/spec.md
+  next: review, merge, push
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
