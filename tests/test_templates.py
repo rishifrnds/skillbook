@@ -190,7 +190,10 @@ class TestPulseDoc(unittest.TestCase):
         for phrase in ["Did you use a skill from the pilot this week? (yes / no)",
                        "Roughly how many minutes did skills save you this week? (0, 1–15, 16–60, more than 60)",
                        "Do not include names, customer or project information.",
-                       "anonymous and voluntary", "deleted at the end of the pilot's sign-off phase"]:
+                       "It is voluntary and does not ask for your name or email",
+                       "The form tool may still record technical details we cannot switch off",
+                       "Answers are never used to assess individuals", "Raw answers are deleted by [date]",
+                       "Questions: [pilot lead], [privacy contact]"]:
             self.assertIn(phrase, self.t)
 
     def test_contract_with_stopgo(self):
@@ -200,7 +203,9 @@ class TestPulseDoc(unittest.TestCase):
 
     def test_privacy_rules(self):
         for phrase in ["never committed", "at least 5 responses", "fewer than 5 responses", "privacy contact",
-                       "Delete the raw responses", "not** sent the form", "never used for go/no-go", "--counts"]:
+                       "Delete the raw responses", "not** sent the form", "never used for go/no-go", "--counts",
+                       "DPIA screening", "not the line manager or sponsor", "not counted in `sent`",
+                       "everyone answers the same way", "Never export raw responses", "report only the count in each band"]:
             self.assertIn(phrase, self.t)
 
     def test_length(self):

@@ -14,3 +14,6 @@ Out of scope: creating the form in a real tool (needs an approved form tool and 
 
 ## Acceptance
 tests/test_templates.py TestPulseDoc: required question and notice strings present verbatim; the PULSE.csv header in the doc equals the header `stopgo` requires (read from scripts/skillbook.py); "never committed", "fewer than 5", "delete raw responses", "privacy contact" present; ≤ 80 lines. One independent review.
+
+## Review (privacy, independent, 2026-12-14): PASS WITH FINDINGS, all applied
+1–2. Notice rewritten: no over-promised anonymity, purpose, never used to assess individuals, deletion date placeholder, contacts. 3. Calendar-date retention; delete personal free text on reading; never export raw responses. 4. Minutes question: band counts reported only for weeks with ≥5 responses (not in PULSE.csv, never gating). 5. Form owner separation. 6. Excluded members not in `sent`; small-group warning. 7. DPIA screening / lawful basis / record of processing (Confirm); unanimous-week residual accepted by privacy contact.
