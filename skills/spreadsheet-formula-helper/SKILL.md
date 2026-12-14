@@ -6,10 +6,10 @@ description: Use when the user describes a calculation they want in a spreadshee
 # Spreadsheet formula helper
 
 ## When to use
-When the user describes a calculation they want in a spreadsheet and needs the formula and an explanation.
+The user describes a calculation they want in a spreadsheet and needs the formula and an explanation.
 
 ## Steps
-1. Ask yourself which cells hold the inputs; if the user did not say, assume and state the cell references.
+1. Decide which cells hold the inputs; if the user did not say, assume them and state the cell references.
 2. Write the formula.
 3. Explain each function in it in plain words.
 4. Show a small worked example with numbers.

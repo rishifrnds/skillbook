@@ -6,7 +6,7 @@ description: Use when the user describes a function or feature and wants a list 
 # Test case ideas
 
 ## When to use
-When the user describes a function or feature and wants a list of test cases before writing tests.
+The user describes a function or feature and wants a list of test cases before writing tests.
 
 ## Steps
 1. Read the description the user gave.

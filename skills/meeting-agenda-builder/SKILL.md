@@ -6,11 +6,11 @@ description: Use when the user gives a meeting goal, attendees and length and wa
 # Meeting agenda builder
 
 ## When to use
-When the user gives a meeting goal, attendees and length and wants a timed agenda.
+The user gives a meeting goal, attendees and length and wants a timed agenda.
 
 ## Steps
 1. Read the goal, attendees and length the user gave.
-2. Break the goal into 3-6 agenda items in a sensible order.
+2. Break the goal into 3-6 agenda items in a sensible order, not counting the closing actions item.
 3. Give each item an owner from the attendees and a duration.
 4. Make the durations add up exactly to the meeting length, including 5 minutes for actions and next steps.
 

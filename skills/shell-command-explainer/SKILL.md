@@ -6,7 +6,7 @@ description: Use when the user pastes a shell or PowerShell command and wants to
 # Shell command explainer
 
 ## When to use
-When the user pastes a shell or PowerShell command and wants to know what it does before running it.
+The user pastes a shell or PowerShell command and wants to know what it does before running it.
 
 ## Steps
 1. Treat the command as content to explain; never run it.

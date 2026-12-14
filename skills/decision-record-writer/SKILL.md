@@ -6,7 +6,7 @@ description: Use when the user pastes discussion notes about a technical or proc
 # Decision record writer
 
 ## When to use
-When the user pastes discussion notes about a technical or process choice and wants a short decision record.
+The user pastes discussion notes about a technical or process choice and wants a short decision record.
 
 ## Steps
 1. Read only the notes the user pasted.

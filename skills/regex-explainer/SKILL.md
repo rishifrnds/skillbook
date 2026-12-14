@@ -6,13 +6,14 @@ description: Use when the user pastes a regular expression and wants it explaine
 # Regex explainer
 
 ## When to use
-When the user pastes a regular expression and wants it explained in plain English with examples that match and do not match.
+The user pastes a regular expression and wants it explained in plain English with examples that match and do not match.
 
 ## Steps
-1. Split the pattern into its parts.
-2. Explain each part in plain English, in order.
-3. Give three strings that match and three that do not, and say why.
-4. Point out surprising behaviour, such as greedy matching or missing anchors.
+1. State which regex flavour you assume (for example Python or JavaScript) if the user did not say.
+2. Split the pattern into its parts.
+3. Explain each part in plain English, in order.
+4. Give three strings that match and three that do not, and say why.
+5. Point out surprising behaviour, such as greedy matching or missing anchors.
 
 ## Output format
 Pattern parts (table: part, meaning); Matches (3); Does not match (3); Watch out (bullets).

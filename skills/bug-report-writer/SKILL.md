@@ -6,7 +6,7 @@ description: Use when the user describes a software problem in their own words a
 # Bug report writer
 
 ## When to use
-When the user describes a software problem in their own words and wants a clear bug report.
+The user describes a software problem in their own words and wants a clear bug report.
 
 ## Steps
 1. Read only what the user wrote.

@@ -1,7 +1,7 @@
 owner: program-lead
 backup_owner: tbd
 domain: code-review
-reads_untrusted_input: yes
+reads_untrusted_input: no
 touches_private_data: none
 outbound: none
 executes: no

@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T21:20:00Z_
+_Last updated: 2026-12-14T21:45:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,7 +8,7 @@ _Last updated: 2026-12-14T21:20:00Z_
 - Lock held: yes
 
 ## Right now
-F16 seed skills drafted (15 total); review running.
+F16 merged and pushed; next F22 Phase 2 sign-off package.
 
 ## Active step
 - Step ID: none (F05-006 done)

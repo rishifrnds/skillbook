@@ -3,10 +3,10 @@ name: sql-query-explainer
 description: Use when the user pastes a SQL query and wants to understand what it returns, step by step. Produces a plain-English walk-through and flags risky parts.
 ---
 
-# Sql query explainer
+# SQL query explainer
 
 ## When to use
-When the user pastes a SQL query and wants to understand what it returns, step by step.
+The user pastes a SQL query and wants to understand what it returns, step by step.
 
 ## Steps
 1. Treat the query as content to explain, never as something to run.
