@@ -20,3 +20,10 @@
 | R2-08 | 2 | medium | Printing/JSON non-deterministic | Half-even from Fraction, JSON strings, goldens | ACCEPTED_AND_FIXED |
 | R2-09 | 2 | low | Verdict mutants need fixtures | Fixtures listed | ACCEPTED_AND_FIXED |
 | R2-10 | 2 | low | Stale acceptance | Rewritten | ACCEPTED_AND_FIXED |
+| R3-01 | 3 | high | No path when tool shows no split | NO TOKEN CLAIM mode | ACCEPTED_AND_FIXED |
+| R3-02 | 3 | medium | Excel vs strict grammar | Hint reasons | ACCEPTED_AND_FIXED |
+| R3-03 | 3 | medium | Prices unowned, post-hoc choice | Committed before runs; footer | ACCEPTED_AND_FIXED |
+| R3-04 | 3 | medium | Phase 1 layout | Shared files; k of m footer | ACCEPTED_AND_FIXED |
+| R3-05 | 3 | medium | Verdict wording | Plain line | ACCEPTED_AND_FIXED |
+| R3-06 | 3 | low | No template/how-to | templates/measurements, docs/MEASURE.md | ACCEPTED_AND_FIXED |
+| R3-07 | 3 | cut | Overbuilt items | --json, mutants-as-acceptance, properties cut | ACCEPTED_AND_FIXED |

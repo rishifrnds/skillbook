@@ -5,14 +5,16 @@ Usage:
     python scripts/skillbook.py lint [ROOT] [--json]
     python scripts/skillbook.py lint --skill PATH [--json]
     python scripts/skillbook.py catalog [ROOT] [--repo-url URL] [--check]
+    python scripts/skillbook.py measure PAIRS.csv --prices PRICES.csv [--overhead OVERHEAD.csv] [--root ROOT]
 
-Stdlib only. lint is read-only; catalog writes only ROOT/CATALOG.md. Never runs skill content, no network.
+Stdlib only. lint and measure are read-only; catalog writes only ROOT/CATALOG.md. Never runs skill content, no network.
 A clean result means "nothing the gate looks for was found", not "safe":
 scanners can be bypassed, so the reviewer checklist (docs/PLAYBOOK.md §7a) decides.
 Spec: .engineering/requirements/F05/spec.md (rev 5).
 """
 import argparse
 import bisect
+from fractions import Fraction
 import json
 import math
 import os
@@ -757,6 +759,249 @@ def run_catalog(args):
         return e.code
 
 
+# ----------------------------------------------------------------------------- measure (REQ-F10/F11)
+PAIRS_HEADER = "task,pair,arm,order,model,input_tokens,output_tokens,cache_write_tokens,cache_read_tokens,checks_passed,checks_total,human_turns"
+PRICES_HEADER = "model,input,output,cache_write,cache_read,price_date"
+OVERHEAD_HEADER = "task,skill,sessions_per_week,uses_per_week,mistrigger_body_tokens_per_week"
+TOKEN_COLS = ("input_tokens", "output_tokens", "cache_write_tokens", "cache_read_tokens")
+PRICE_COLS = ("input", "output", "cache_write", "cache_read")
+INT_RE = re.compile(r"(0|[1-9][0-9]{0,11})\Z", re.ASCII)
+PRICE_RE = re.compile(r"[0-9]{1,9}(\.[0-9]{1,6})?\Z", re.ASCII)
+TASK_RE = re.compile(r"[a-z0-9-]{1,64}\Z", re.ASCII)
+MODEL_RE = re.compile(r"[A-Za-z0-9._:-]{1,64}\Z", re.ASCII)
+PAIRS_NEEDED = 8
+
+
+class MeasureError(Exception):
+    def __init__(self, file, line, field, reason):
+        super().__init__("%s:%d: %s: %s" % (file, line, field, reason))
+
+
+def read_csv(path, header):
+    """Strict CSV: returns [(line_no, {col: value})]. Raises MeasureError (never echoes cell text)."""
+    try:
+        with open(path, "rb") as fh:
+            text = fh.read(MAX_BYTES * 16).decode("utf-8", "strict")
+    except OSError:
+        raise MeasureError(path, 0, "file", "cannot be read")
+    except UnicodeDecodeError:
+        raise MeasureError(path, 0, "file", "not valid UTF-8")
+    if text.startswith("﻿"):
+        text = text[1:]
+    lines = text.replace("\r\n", "\n").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    if not lines:
+        raise MeasureError(path, 1, "header", "file is empty")
+    cols = header.split(",")
+    for n, line in enumerate(lines, 1):
+        if '"' in line:
+            raise MeasureError(path, n, "row", "quoted field: remove number formatting")
+        if n == 1:
+            if line != header:
+                if ";" in line:
+                    raise MeasureError(path, 1, "header", "semicolon-separated: save as comma CSV")
+                raise MeasureError(path, 1, "header", "must be exactly: " + header)
+            continue
+        if line == "":
+            raise MeasureError(path, n, "row", "blank line")
+        cells = line.split(",")
+        if len(cells) != len(cols):
+            raise MeasureError(path, n, "row", "expected %d fields, found %d" % (len(cols), len(cells)))
+    rows = [(n, dict(zip(cols, l.split(",")))) for n, l in enumerate(lines[1:], 2)]
+    if not rows:
+        raise MeasureError(path, 1, "header", "no data rows")
+    return rows
+
+
+def want(file, n, field, value, rx, reason):
+    if not rx.match(value):
+        raise MeasureError(file, n, field, reason)
+    return value
+
+
+def load_prices(path):
+    prices = {}
+    for n, r in read_csv(path, PRICES_HEADER):
+        model = want(path, n, "model", r["model"], MODEL_RE, "letters, digits, '.', '_', ':' or '-' only")
+        if model in prices:
+            raise MeasureError(path, n, "model", "listed twice")
+        vals = {c: Fraction(want(path, n, c, r[c], PRICE_RE, "plain number such as 3 or 0.30 (USD per million tokens)"))
+                for c in PRICE_COLS}
+        vals["price_date"] = want(path, n, "price_date", r["price_date"], DATE_RE, "use YYYY-MM-DD")
+        prices[model] = vals
+    return prices
+
+
+def load_pairs(path):
+    tasks = {}
+    for n, r in read_csv(path, PAIRS_HEADER):
+        task = want(path, n, "task", r["task"], TASK_RE, "lowercase letters, digits and '-' only")
+        pair = int(want(path, n, "pair", r["pair"], re.compile(r"[1-8]\Z"), "a number from 1 to 8"))
+        if r["arm"] not in ("prompt", "skill"):
+            raise MeasureError(path, n, "arm", "must be prompt or skill")
+        if r["order"] not in ("1", "2"):
+            raise MeasureError(path, n, "order", "must be 1 or 2")
+        model = want(path, n, "model", r["model"], MODEL_RE, "letters, digits, '.', '_', ':' or '-' only")
+        empty = [c for c in TOKEN_COLS if r[c] == ""]
+        if empty and len(empty) != len(TOKEN_COLS):
+            raise MeasureError(path, n, empty[0], "fill all four token cells or leave all four empty")
+        tokens = None if empty else {c: int(want(path, n, c, r[c], INT_RE, "whole number without separators"))
+                                     for c in TOKEN_COLS}
+        nums = {c: int(want(path, n, c, r[c], INT_RE, "whole number without separators"))
+                for c in ("checks_passed", "checks_total", "human_turns")}
+        if nums["checks_passed"] > nums["checks_total"]:
+            raise MeasureError(path, n, "checks_passed", "greater than checks_total")
+        if not 1 <= nums["human_turns"] <= 5:
+            raise MeasureError(path, n, "human_turns", "must be 1 to 5 (5 if the checks never all pass)")
+        if nums["human_turns"] < 5 and nums["checks_passed"] < nums["checks_total"]:
+            raise MeasureError(path, n, "human_turns", "below 5 but the checks did not all pass")
+        t = tasks.setdefault(task, {"model": model, "pairs": {}, "line": n, "checks_total": nums["checks_total"],
+                                    "tokens": tokens is not None})
+        if model != t["model"]:
+            raise MeasureError(path, n, "model", "changes within the task; restart the set")
+        if nums["checks_total"] != t["checks_total"]:
+            raise MeasureError(path, n, "checks_total", "must be the same for every run of a task")
+        if (tokens is not None) != t["tokens"]:
+            raise MeasureError(path, n, "input_tokens", "a task must fill token cells on every row or on none")
+        arms = t["pairs"].setdefault(pair, {})
+        if r["arm"] in arms:
+            raise MeasureError(path, n, "arm", "pair already has this arm")
+        if any(a["order"] == r["order"] for a in arms.values()):
+            raise MeasureError(path, n, "order", "both runs of a pair have the same order")
+        arms[r["arm"]] = dict(order=r["order"], tokens=tokens, line=n, **nums)
+    for task, t in tasks.items():
+        for pair, arms in t["pairs"].items():
+            if len(arms) != 2:
+                raise MeasureError(path, max(a["line"] for a in arms.values()), "arm", "pair is missing its other run")
+    return tasks
+
+
+def load_overhead(path, root, tasks):
+    rows = {}
+    skills_dir = os.path.join(root, "skills")
+    for n, r in read_csv(path, OVERHEAD_HEADER):
+        task = want(path, n, "task", r["task"], TASK_RE, "lowercase letters, digits and '-' only")
+        if task in rows:
+            raise MeasureError(path, n, "task", "listed twice")
+        if task not in tasks:
+            raise MeasureError(path, n, "task", "not in the pairs file")
+        skill = r["skill"]
+        if not (NAME_RE.match(skill) and len(skill) <= 64) or skill not in os.listdir(skills_dir):
+            raise MeasureError(path, n, "skill", "not a skill folder under skills/")
+        nums = {c: int(want(path, n, c, r[c], INT_RE, "whole number without separators"))
+                for c in ("sessions_per_week", "uses_per_week", "mistrigger_body_tokens_per_week")}
+        with open(os.path.join(skills_dir, skill, "SKILL.md"), "rb") as fh:
+            fm, _ = split_frontmatter(fh.read().decode("utf-8"))
+        desc = (parse_strict(fm or "", FM_KEY_RE, comments=False)[0].get("description") or "").strip()
+        rows[task] = dict(skill=skill, desc_tokens=math.ceil(len(desc) / 4), **nums)
+    return rows
+
+
+def cost(tokens, price):
+    return sum(Fraction(tokens[c]) * price[p] for c, p in zip(TOKEN_COLS, PRICE_COLS)) / 1000000
+
+
+def median(values):
+    v = sorted(values)
+    m = len(v) // 2
+    return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
+
+
+def sign_test_p(wins, n):
+    return Fraction(sum(math.comb(n, k) for k in range(wins, n + 1)), 2 ** n)
+
+
+def fmt(fr, places=6):
+    q = round(Fraction(fr) * 10 ** places)  # round() on a Fraction is exact half-even
+    sign = "-" if q < 0 else ""
+    q = abs(q)
+    return "%s%d.%0*d" % (sign, q // 10 ** places, places, q % 10 ** places)
+
+
+def analyse(task, t, prices, over):
+    pairs = [t["pairs"][k] for k in sorted(t["pairs"])]
+    res = dict(task=task, pairs=len(pairs), model=t["model"], skill_first=sum(1 for p in pairs if p["skill"]["order"] == "1"))
+    res["turn_median"] = median([p["prompt"]["human_turns"] - p["skill"]["human_turns"] for p in pairs])
+    res["checks"] = (sum(p["prompt"]["checks_passed"] for p in pairs), sum(p["skill"]["checks_passed"] for p in pairs))
+    res["capped_failed"] = tuple(sum(1 for p in pairs if p[a]["human_turns"] == 5 and p[a]["checks_passed"] < t["checks_total"])
+                                 for a in ("prompt", "skill"))
+    if not t["tokens"]:
+        res.update(verdict="NO TOKEN CLAIM", plain="NO TOKEN CLAIM: the tool showed no token split; checks and turns only.")
+        return res
+    price = prices[t["model"]]
+    d = [cost(p["prompt"]["tokens"], price) - cost(p["skill"]["tokens"], price) for p in pairs]
+    wins, losses = sum(1 for x in d if x > 0), sum(1 for x in d if x < 0)
+    res.update(wins=wins, losses=losses, ties=len(d) - wins - losses, d_median=median(d), d_mean=sum(d) / len(d))
+    checks_ok = res["checks"][1] >= res["checks"][0]
+    if len(pairs) < PAIRS_NEEDED:
+        res.update(verdict="INSUFFICIENT", p=None, plain="INSUFFICIENT: %d of 8 pairs recorded." % len(pairs))
+    else:
+        p = sign_test_p(wins, len(pairs))
+        res["p"] = p
+        if p <= Fraction(5, 100) and checks_ok:
+            res.update(verdict="PASS", plain="PASS: skill cheaper in %d of 8 paired runs (%s%% likely by chance alone; "
+                       "exact %s); checks not lower." % (wins, fmt(p * 100, 1), p))
+        elif not checks_ok:
+            res.update(verdict="FAIL", plain="FAIL: checks lower (skill %d, prompt %d)." % (res["checks"][1], res["checks"][0]))
+        else:
+            res.update(verdict="FAIL", plain="FAIL: cheaper in %d of 8, needs 7." % wins)
+    if over:
+        overhead = Fraction(over["desc_tokens"] * over["sessions_per_week"] + over["mistrigger_body_tokens_per_week"]) \
+            * price["input"] / 1000000
+        res["net_median"] = res["d_median"] * over["uses_per_week"] - overhead
+        res["net_mean"] = res["d_mean"] * over["uses_per_week"] - overhead
+    return res
+
+
+def render_measure(results, prices):
+    out = []
+    for r in results:
+        out.append("task %s: %s" % (r["task"], r["verdict"]))
+        out.append("  pairs %d of 8, model %s, skill ran first in %d/%d" % (r["pairs"], r["model"], r["skill_first"], r["pairs"]))
+        if "wins" in r:
+            out.append("  skill cheaper %d, dearer %d, equal %d; sign test p = %s" % (
+                r["wins"], r["losses"], r["ties"], "n/a" if r["p"] is None else "%s (%s)" % (r["p"], fmt(r["p"]))))
+            out.append("  saving per use USD: median %s, mean %s" % (fmt(r["d_median"]), fmt(r["d_mean"])))
+        else:
+            out.append("  cost: n/a (no token claim)")
+        out.append("  human turns saved (median) %s; checks passed prompt %d, skill %d; capped and failed prompt %d, skill %d" % (
+            fmt(r["turn_median"], 1), r["checks"][0], r["checks"][1], r["capped_failed"][0], r["capped_failed"][1]))
+        if "net_median" in r:
+            out.append("  net weekly saving USD (estimate: input price, once per session, chars/4): median %s, mean %s -> %s" % (
+                fmt(r["net_median"]), fmt(r["net_mean"]), "POSITIVE" if r["net_median"] > 0 else "NOT POSITIVE"))
+        out.append("  " + r["plain"])
+        out.append("")
+    good = sum(1 for r in results if r["verdict"] == "PASS" and r.get("net_median", 0) > 0)
+    out.append("token PASS with net POSITIVE: %d of %d tasks" % (good, len(results)))
+    used = sorted({r["model"] for r in results if "wins" in r})
+    out.append("prices as entered by the measurer: %s; not checked." % (
+        ", ".join("%s (%s)" % (m, prices[m]["price_date"]) for m in used) or "none used"))
+    return "\n".join(out) + "\n"
+
+
+def run_measure(args):
+    try:
+        tasks = load_pairs(args.pairs)
+        prices = load_prices(args.prices)
+        over = load_overhead(args.overhead, args.root, tasks) if args.overhead else {}
+        for task, t in sorted(tasks.items()):
+            if t["tokens"] and t["model"] not in prices:
+                raise MeasureError(args.prices, 0, "model", "no price row for a model used in the pairs file")
+        results = [analyse(task, t, prices, over.get(task)) for task, t in sorted(tasks.items())]
+    except MeasureError as e:
+        sys.stderr.write(str(e) + "\n")
+        return 2
+    out = render_measure(results, prices)
+    buf = getattr(sys.stdout, "buffer", None)
+    if buf is not None:
+        buf.write(out.encode("utf-8"))
+        buf.flush()
+    else:
+        sys.stdout.write(out)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="skillbook.py")
     sub = ap.add_subparsers(dest="cmd")
@@ -768,14 +1013,21 @@ def main(argv=None):
     c.add_argument("root", nargs="?", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
     c.add_argument("--repo-url", help="https web address of the repo (GitHub.com or GitHub Enterprise only)")
     c.add_argument("--check", action="store_true", help="write nothing; exit 1 if CATALOG.md is out of date")
+    m = sub.add_parser("measure", help="analyse paired runs: price-weighted tokens, sign test, net saving")
+    m.add_argument("pairs")
+    m.add_argument("--prices", required=True)
+    m.add_argument("--overhead")
+    m.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
     try:
         args = ap.parse_args(argv)
     except SystemExit:
         return 2
-    if args.cmd not in ("lint", "catalog"):
+    if args.cmd not in ("lint", "catalog", "measure"):
         ap.print_usage(sys.stderr)
         return 2
     try:
+        if args.cmd == "measure":
+            return run_measure(args)
         if args.cmd == "catalog":
             if not os.path.isdir(os.path.join(args.root, "skills")):
                 sys.stderr.write("usage error: %s has no skills/ folder\n" % args.root)
