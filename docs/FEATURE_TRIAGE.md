@@ -23,11 +23,11 @@ What can be built and verified from this machine, what is blocked on people outs
 | F13, F16, F22 | INSTALL.md; 15 seed skills; sign-off package draft | implemented (need Cursor runs or pilot data) |
 | F15 | Branch protection on main | verified (code-owner review deferred) |
 | DOC | AGENTS.md, README.md, docs/MAINTAINING.md | implemented |
+| FIX-HOOK | State hook moved to commit-msg: judges the commit being made; no bypass advice | verified (tests/test_hook.py) |
 
 ## Next (agent-ready, small)
 | ID | Task | How it is verified |
 |---|---|---|
-| FIX-HOOK | `tooling/pre-commit` judges a commit by the previous commit's message (reads COMMIT_EDITMSG in pre-commit); move the message checks to a `commit-msg` hook, and drop its `--no-verify` suggestion | a test repo: a `docs:` commit after a `step:` commit is not blocked; a `step:` commit without MEMORY/STATUS is |
 | FIX-STOPGO-HELP | `stopgo --help` exits 2 because main catches SystemExit | subprocess test: `--help` exits 0 |
 
 ## Blocked on people (cannot be verified from here)

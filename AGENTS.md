@@ -23,7 +23,7 @@ An internal program for Synopsys employees to write, share and improve AI skills
 Run in a POSIX shell (Git Bash on Windows):
 ```
 git clone https://github.com/rishifrnds/skillbook && cd skillbook
-cp tooling/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+cp tooling/commit-msg .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
 python -m unittest discover -s tests -v
 ```
 The test suite passes with one expected failure (`test_default_rule_has_two_distinct_owners`, waiting for co-author handles).
@@ -48,8 +48,7 @@ The test suite passes with one expected failure (`test_default_rule_has_two_dist
    - Change request: tests first, then one combined review.
 4. **Write tests first** where you can. A test that cannot fail proves nothing.
 5. **Commit in small steps** (2–20 minutes of work each) with a prefix: `wip:`, `step:`, `feat:`, `fix:` or `docs:`. Update `MEMORY.md` and `STATUS.md` in the same commit.
-   - The pre-commit hook blocks `wip/step/feat/fix/rotate` commits when `STATUS.md` was not modified in the last 30 minutes, and `wip/step` commits that do not stage `MEMORY.md` or `STATUS.md`.
-   - Known bug: the hook judges a commit by the *previous* commit's message. If it blocks you, update `STATUS.md`/`MEMORY.md`, stage them and commit again.
+   - The commit-msg hook blocks `wip/step/feat/fix/rotate` commits when `STATUS.md` was not modified in the last 30 minutes, and `wip/step` commits that do not stage `MEMORY.md` or `STATUS.md`. If it blocks you, update those files, stage them and commit again.
    - **Never use `--no-verify`, whatever the hook's message says.**
 6. **Record state** (STATE_RULES.md):
    - `MEMORY.md`: append a `[<ID>-NNN] <UTC time>  status: done` entry with `what`, `artifacts` and `next` at the end of "Completed Steps". NNN is the last number used for that ID plus 1. Write `(this commit)` first in `artifacts`: a commit cannot contain its own SHA. Never edit an old entry; add a `-correction-of-` entry instead.

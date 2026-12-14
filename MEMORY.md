@@ -270,14 +270,18 @@ No archives yet — first phase in progress.
   artifacts: (this commit) AGENTS.md
   next: re-run checks, merge PR #4
 
+- [FIX-HOOK-001] 2026-12-15T00:30:00Z  status: done
+  what: state hook moved from pre-commit to commit-msg (tooling/commit-msg, commit-msg.ps1): judges the message of the commit being made ($1), not the stale COMMIT_EDITMSG; "--no-verify to override" advice removed. tests/test_hook.py (6 real-git cases: docs after step passes, step without state blocked, step with STATUS passes, stale STATUS blocks feat, staged .session-lock blocked, no bypass advice) red before, green after on Windows. PowerShell variant edited but not exercised by tests. Local install switched to .git/hooks/commit-msg
+  artifacts: (this commit) tooling/commit-msg, tooling/commit-msg.ps1, tests/test_hook.py, AGENTS.md, docs/FEATURE_TRIAGE.md
+  next: PR, CI on Linux and Windows, merge
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
 ## Pending Steps
 <!-- Ordered per docs/FEATURE_TRIAGE.md "Next". One task per branch and pull request; main is protected. -->
 
-1. [FIX-HOOK] pre-commit hook reads the previous commit's message
-2. [FIX-STOPGO-HELP] stopgo --help exits 2
+1. [FIX-STOPGO-HELP] stopgo --help exits 2
 Blocked on people: F01, F15b, F18, Cursor/host confirms, secret scanner. Deferred by playbook: F23-F30.
 
 ## Current Phase

@@ -1,7 +1,8 @@
 #!/bin/bash
-# State-system pre-commit hook.
-# Install: cp tooling/pre-commit <project>/.git/hooks/pre-commit && chmod +x <project>/.git/hooks/pre-commit
-# Bypass intentionally requires --no-verify (audit trail).
+# State-system commit-msg hook.
+# Install: cp tooling/commit-msg <project>/.git/hooks/commit-msg && chmod +x <project>/.git/hooks/commit-msg
+# Runs at commit-msg time so it judges the message of THIS commit (git passes its file as $1).
+# Never bypass it; fix the state files and commit again.
 
 set -e
 
@@ -16,9 +17,9 @@ age_minutes() {
     echo $(( (now - mtime) / 60 ))
 }
 
-MSG_FILE=$(git rev-parse --git-dir)/COMMIT_EDITMSG
+MSG_FILE="$1"
 MSG=""
-if [ -f "$MSG_FILE" ]; then
+if [ -n "$MSG_FILE" ] && [ -f "$MSG_FILE" ]; then
     MSG=$(cat "$MSG_FILE")
 fi
 
@@ -86,8 +87,7 @@ fi
 
 if [ "$FAIL" -eq 1 ]; then
     echo ""
-    echo "Commit blocked. Fix the checkpoint state or use --no-verify to override."
-    echo "Bypassing with --no-verify should be logged in MEMORY.md as a correction."
+    echo "Commit blocked. Update STATUS.md/MEMORY.md as above, stage them, and commit again."
     exit 1
 fi
 
