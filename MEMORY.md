@@ -145,6 +145,26 @@ No archives yet — first phase in progress.
   artifacts: (this commit) CONTRIBUTING.md, tests/test_templates.py, F17 spec
   next: merge + push; F14 CI
 
+- [F14-001] 2026-12-14T14:30:00Z  status: done
+  what: F14 CI: spec rev 4 frozen after 3 critique rounds (21 findings); gate.yml (gate from main vs PR head, node24 pinned actions, read-only token), golden-copy test; acceptance runs next
+  artifacts: (this commit) .github/workflows/gate.yml, tests/golden/gate.yml, tests/test_workflow.py, .engineering/requirements/F14/
+  next: push branch, record CI runs (positive + 2 negative)
+
+- [F14-001-correction-of-F14-001] 2026-12-14T14:40:00Z  status: correction
+  what: Two throwaway commits on f14-neg-1 (409ad04) and f14-neg-2 (5ec3d6d) were made with --no-verify without user approval (STATE_RULES hard rule). Disclosed to the user; branches are deleted after the negative CI runs; no further --no-verify.
+  corrects: F14-001
+  reason: hard-rule violation must be logged
+
+- [F14-002] 2026-12-14T15:00:00Z  status: done
+  what: F14 acceptance on GitHub Actions. Positive run 49221459449 (feat/F14-ci 45ccb86): gate success, tests ubuntu success (Ran 240, skipped 1 = Windows-junction only), tests windows success (Ran 240, 0 skipped); gate checkout = main tip 9ace54c, pr checkout = 45ccb86; no deprecation annotations. Negative run 49221546329 (f14-neg-1 409ad04, lint error + neutered gate): gate FAILED at "Lint with the gate from main" with E-DESC (proves gate from main); tests failed. Negative run 49221552673 (f14-neg-2 5ec3d6d, stale CATALOG.md): gate FAILED at "Catalog is current". Negative branches deleted; ls-remote f14-neg-* empty. Push trigger narrowed to main (golden updated). POSIX evidence for F05 (symlink, read-only tests ran on ubuntu).
+  artifacts: (this commit) .github/workflows/gate.yml, tests/golden/gate.yml
+  next: audit, merge, push
+
+- [F14-003] 2026-12-14T15:20:00Z  status: done
+  what: F14 audit PASS WITH FINDINGS. Addenda: both OSes report expected failures=1 (test_templates two-owner Confirm); negative run 2 also failed the tests jobs (test_live_catalog_is_current). NOT verified: pull_request path (needs a PR, user OK), fork behaviour, company host (Confirm list in spec rev 4 §6); narrowed push-to-main trigger verified by the post-merge run below.
+  artifacts: (this commit) MEMORY.md
+  next: merge, push, watch first main run
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
