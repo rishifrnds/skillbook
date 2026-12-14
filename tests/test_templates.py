@@ -308,3 +308,35 @@ class TestSeedSkills(unittest.TestCase):
             exp = read("skills", n, "tests", "expected.md")
             self.assertGreaterEqual(exp.count("- [ ] "), 4, n)
             self.assertTrue(read("skills", n, "tests", "example-input.md").startswith("Source: synthetic"), n)
+
+
+class TestSignoffPackage(unittest.TestCase):
+    def setUp(self):
+        self.t = read("docs", "SIGNOFF_PACKAGE.md")
+
+    def test_all_phase2_sections(self):
+        for h in ["## 1. What we ask for", "## 2. Results (measured, not self-reported)", "## 3. Adoption (self-reported)",
+                  "## 4. Architecture", "## 5. Threat model and controls", "## 6. Data rules and the product-flow request",
+                  "## 7. Export control", "## 8. Privacy", "## 9. Hosting and use-existing-vs-build", "## 10. Support model and governance",
+                  "## 11. Exit plan"]:
+            self.assertIn(h, self.t)
+
+    def test_results_slots_name_the_tools(self):
+        self.assertIn("python scripts/skillbook.py measure", self.t)
+        self.assertIn("python scripts/skillbook.py stopgo", self.t)
+        self.assertIn("[fill from pilot:", self.t)
+        self.assertIn("self-reported", self.t)
+
+    def test_controls_and_exit(self):
+        for phrase in ["Instructions treated as code", "Capability rule", "from `main`", "docs/INCIDENTS.md",
+                       "plain SKILL.md folders in Git", "Owner:** the pilot's sponsor", "Confirm"]:
+            self.assertIn(phrase, self.t)
+        self.assertNotIn("TODO", self.t)
+        # review F22: no overclaims
+        self.assertNotIn("visible only to named members", self.t)
+        self.assertNotIn("cannot weaken its own gate", self.t)
+        self.assertNotIn("anonymous", self.t.lower())
+        for phrase in ["public on GitHub.com", "**not yet set** (F15)", "Known limits", "| Status |",
+                       "Not in place; no waiver yet", "| Decision | Approver | Preconditions | Options |", "As of:**"]:
+            self.assertIn(phrase, self.t)
+        self.assertLessEqual(len(self.t.splitlines()), 120)
