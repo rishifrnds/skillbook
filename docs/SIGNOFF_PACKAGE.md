@@ -24,7 +24,7 @@
 ## 4. Architecture
 - One Git repository, today **public on GitHub.com** with Lane A content only (company host **Confirm** H1). Skills are `skills/<name>/SKILL.md` in the open Agent Skills format; governance fields live in `registry/<name>.yaml` outside the skill (ADR-001).
 - Every change is a pull request. CI runs the gate code (lint, `catalog --check`) **from `main`** against the change, plus the test suite on Linux and Windows (F14).
-- A pull request can still edit `gate.yml` and the tests. The mitigation is code-owner review on `/.github/`, `/scripts/` and `/tests/`, which needs branch protection; that is **not yet set** (F15). CI is verified on pushes to `main`; the pull-request path has not been run yet.
+- A pull request can still edit `gate.yml` and the tests. The mitigation is code-owner review on `/.github/`, `/scripts/` and `/tests/`, which needs branch protection; that is **not yet set** (F15). CI is verified on pushes to `main` and on a pull request (test PR #1, run 49246756856: gate from `main` 1f75bd6 against the PR commit; tests pass on Linux and Windows).
 - Colleagues install from the Cursor team marketplace fed by this repo (ADR-004, proposed; **Confirm** C1). `CATALOG.md` is the "check before you build" page.
 
 ## 5. Threat model and controls

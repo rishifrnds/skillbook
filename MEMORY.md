@@ -245,6 +245,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) docs/SIGNOFF_PACKAGE.md, tests/test_templates.py, F22 spec
   next: merge + push; then only blocked items remain
 
+- [F14-003] 2026-12-14T22:45:00Z  status: done
+  what: pull_request CI path verified with user-approved test PR #1: run 49246756856, gate = main 1f75bd6 vs PR head dfc2cc6, gate + tests (ubuntu, windows) pass; PR closed unmerged
+  artifacts: (this commit) F14 spec evidence, docs/SIGNOFF_PACKAGE.md line corrected
+  next: remaining items blocked on people (BLOCKERS.md)
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

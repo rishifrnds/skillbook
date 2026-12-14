@@ -47,3 +47,6 @@ Secret scanner (needs Synopsys's approved tool; §3 row 9), branch-protection "r
 6. Host migration (**Confirm**): runner labels on the company host (jobs queue forever if absent), actions mirror containing the pinned SHAs, Python tool cache or internet for setup-python, node24-capable runner, a non-root runner (root voids the read-only test). F15 marks nothing required on a host before one green run there. (R3-02)
 7. Python 3.12 is load-bearing: the Unicode oracle asserts only at Unicode 15.0.0. (R3-08)
 8. CODEOWNERS needs a second owner before required code-owner review (F15). (R3-07)
+
+## Evidence: pull_request path (2026-12-14)
+Test PR https://github.com/rishifrnds/skillbook/pull/1 (STATUS.md change only), run 49246756856, event pull_request: gate job checked out `ref: main` = 1f75bd6 and the PR head dfc2cc6; "Lint with the gate from main" summary 0 errors; "Catalog is current" passed; tests ubuntu (26s) and windows (56s) passed. Still unverified: fork PRs, company Git host.
