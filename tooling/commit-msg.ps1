@@ -1,15 +1,15 @@
-# State-system pre-commit hook (PowerShell variant).
+# State-system commit-msg hook (PowerShell variant). Judges the message of THIS commit (passed as the first argument).
 # For Windows-native projects without Git Bash/WSL.
 # Install:
-#   Copy tooling/pre-commit.ps1 to <project>/.git/hooks/pre-commit.ps1
-#   Create <project>/.git/hooks/pre-commit with contents:
+#   Copy tooling/commit-msg.ps1 to <project>/.git/hooks/commit-msg.ps1
+#   Create <project>/.git/hooks/commit-msg with contents:
 #     #!/bin/sh
-#     exec powershell.exe -ExecutionPolicy Bypass -File ".git/hooks/pre-commit.ps1"
+#     exec powershell.exe -ExecutionPolicy Bypass -File ".git/hooks/commit-msg.ps1" "$1"
 
 $ErrorActionPreference = "Stop"
 
-$msgFile = Join-Path (git rev-parse --git-dir) "COMMIT_EDITMSG"
-$msg = if (Test-Path $msgFile) { Get-Content $msgFile -Raw } else { "" }
+$msgFile = if ($args.Count -gt 0) { $args[0] } else { "" }
+$msg = if ($msgFile -and (Test-Path $msgFile)) { Get-Content $msgFile -Raw } else { "" }
 
 if ($msg -notmatch '^(wip|step|feat|fix|rotate):') { exit 0 }
 
@@ -64,7 +64,7 @@ if (Test-Path ".session-lock") {
 
 if ($fail) {
     Write-Host ""
-    Write-Host "Commit blocked. Use --no-verify to override (log it in MEMORY.md as correction)."
+    Write-Host "Commit blocked. Update STATUS.md/MEMORY.md as above, stage them, and commit again."
     exit 1
 }
 exit 0
