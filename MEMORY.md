@@ -180,6 +180,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) scripts/skillbook.py, tests/test_measure.py, tests/golden/measure_template.txt, templates/measurements/, docs/MEASURE.md, F10 spec rev 4 + ledger
   next: independent audit, merge, push
 
+- [F10-003] 2026-12-14T17:40:00Z  status: done
+  what: F10 audit PASS WITH FINDINGS (template recomputed by hand = golden); 6 defects fixed, 8 test gaps closed; tests/test_measure.py 35 OK; full discovery OK
+  artifacts: (this commit) scripts/skillbook.py, tests/test_measure.py, tests/golden/measure_template.txt, docs/MEASURE.md, F10 spec/ledger
+  next: merge + push; dashboard; F21
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

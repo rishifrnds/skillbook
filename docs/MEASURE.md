@@ -12,7 +12,7 @@ This is the PLAYBOOK §9 Phase 0 step 5 method, run with `python scripts/skillbo
 - Each pair is one run with your saved prompt pasted and one run with the skill. Flip a coin for which goes first; record it in `order` (1 = first).
 - Start a new session for every run; same input, same model. If the model changes, restart the whole set.
 - A run's tokens are the sum of every request in that run. Do not double count: if your tool includes cached tokens inside "input", subtract them.
-- `checks_passed` is the final count against `tests/expected.md`. `human_turns` is how many times you had to correct or prompt again, 1 to 5; write 5 if the checks never all passed.
+- `checks_passed` is the final count against `tests/expected.md`. `human_turns` counts your messages in the run, the first prompt included (1 = it worked first time), up to 5; write 5 if the checks never all passed.
 
 ## Filling the files (keep them plain)
 - Comma-separated, no quotes, no thousands separators, dates as YYYY-MM-DD. In Excel, format the columns as Text before typing, then save as "CSV UTF-8 (comma delimited)".
@@ -27,4 +27,4 @@ python scripts/skillbook.py measure measurements/pairs.csv --prices measurements
 - **PASS**: the skill was cheaper in at least 7 of 8 pairs (a tie counts as not cheaper) and passed at least as many checks. 7 of 8 is about 3.5% likely by chance alone.
 - **FAIL**, **INSUFFICIENT** (fewer than 8 pairs) and **NO TOKEN CLAIM** are reported too. Report every task you started, including the ones that did not help.
 - **Net weekly saving** (with `overhead.csv`) subtracts the skill's own cost: its description is loaded in every session, and it sometimes loads when it is not needed. It is an estimate (input price, once per session, description length ÷ 4).
-- The last lines give "token PASS with net POSITIVE: k of m tasks" (the number the Phase 0 exit and the Phase 1 stop/go use) and the price dates you entered.
+- The last lines give "token PASS with net POSITIVE: k of m tasks" (needs `overhead.csv`; without it net is not computed and k is 0) (the number the Phase 0 exit and the Phase 1 stop/go use) and the price dates you entered.

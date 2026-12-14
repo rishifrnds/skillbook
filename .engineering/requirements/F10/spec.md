@@ -60,3 +60,7 @@ Directed tests per rule; independent reference for the sign test (enumerate all 
 5. **Plain verdict line** per task (tokens PASS / FAIL / INSUFFICIENT / NO TOKEN CLAIM kept): "PASS: skill cheaper in 7 of 8 paired runs (3.5% likely by chance alone; exact 9/256); checks not lower." / "FAIL: cheaper in 5 of 8, needs 7" / "FAIL: checks lower (skill 30, prompt 32)" / "INSUFFICIENT: 5 of 8 pairs recorded." (R3-05)
 6. **Template and how-to**: `templates/measurements/` (synthetic rows) and one-page `docs/MEASURE.md` (where numbers come from per tool — **Confirm**, summing requests, coin flip, text-format cells, deleting raw logs). (R3-06)
 7. **Cuts**: `--json` and its rules (rev 3 item 8 JSON part), named mutants as an acceptance item (kept as rationale; the vectors remain required), property tests. (R3-07)
+
+## Clarifications after the independent audit (not a contract change)
+- Error order: PAIRS row errors in line order, then PAIRS pair-completeness errors, then PRICES errors, then "no price row" (reported at the first PAIRS line using that model), then OVERHEAD errors.
+- p of 1 prints `1/1`; files over 4 MB are rejected (exit 2); impossible dates are rejected; NO TOKEN CLAIM prints `p = n/a` and, with an overhead row, `net weekly saving: n/a`; overhead root/skill problems are exit 2.

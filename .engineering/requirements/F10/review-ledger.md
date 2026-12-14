@@ -27,3 +27,6 @@
 | R3-05 | 3 | medium | Verdict wording | Plain line | ACCEPTED_AND_FIXED |
 | R3-06 | 3 | low | No template/how-to | templates/measurements, docs/MEASURE.md | ACCEPTED_AND_FIXED |
 | R3-07 | 3 | cut | Overbuilt items | --json, mutants-as-acceptance, properties cut | ACCEPTED_AND_FIXED |
+
+## Independent audit (post-implementation)
+PASS WITH FINDINGS; hand recomputation of the template matched the golden exactly. Fixed: (1) overhead root/SKILL.md problems now exit 2; (2) files over 4 MB rejected instead of truncated; (3) error order clarified and implemented; (4) p = 1 prints 1/1; (5) NO TOKEN CLAIM prints p/net n/a; (6) impossible dates rejected. Gaps closed: skill-first count, N=1 median, negative net, n/a lines, error order, root problems, oversize, sentinel in every pairs cell, __main__ guard at end. MEASURE.md: human_turns counts the first prompt; k-of-m needs overhead.csv.

@@ -775,13 +775,20 @@ PAIRS_NEEDED = 8
 class MeasureError(Exception):
     def __init__(self, file, line, field, reason):
         super().__init__("%s:%d: %s: %s" % (file, line, field, reason))
+        self.line = line
+
+
+CSV_MAX = MAX_BYTES * 16
 
 
 def read_csv(path, header):
     """Strict CSV: returns [(line_no, {col: value})]. Raises MeasureError (never echoes cell text)."""
     try:
         with open(path, "rb") as fh:
-            text = fh.read(MAX_BYTES * 16).decode("utf-8", "strict")
+            data = fh.read(CSV_MAX + 1)
+        if len(data) > CSV_MAX:
+            raise MeasureError(path, 0, "file", "larger than 4 MB")
+        text = data.decode("utf-8", "strict")
     except OSError:
         raise MeasureError(path, 0, "file", "cannot be read")
     except UnicodeDecodeError:
@@ -829,12 +836,42 @@ def load_prices(path):
         vals = {c: Fraction(want(path, n, c, r[c], PRICE_RE, "plain number such as 3 or 0.30 (USD per million tokens)"))
                 for c in PRICE_COLS}
         vals["price_date"] = want(path, n, "price_date", r["price_date"], DATE_RE, "use YYYY-MM-DD")
+        if not valid_date(vals["price_date"]):
+            raise MeasureError(path, n, "price_date", "use YYYY-MM-DD (not a real date)")
         prices[model] = vals
     return prices
 
 
+def valid_date(text):
+    import datetime
+    try:
+        datetime.date.fromisoformat(text)
+        return True
+    except ValueError:
+        return False
+
+
+def incomplete_pairs(path, tasks):
+    """Earliest pair missing a run (line of its first row)."""
+    worst = None
+    for t in tasks.values():
+        for arms in t["pairs"].values():
+            if len(arms) != 2:
+                line = min(a["line"] for a in arms.values())
+                if worst is None or line < worst:
+                    worst = line
+    if worst is not None:
+        raise MeasureError(path, worst, "arm", "pair is missing its other run")
+
+
 def load_pairs(path):
     tasks = {}
+    _load_pair_rows(path, tasks)  # row errors come first, in line order
+    incomplete_pairs(path, tasks)  # then pair-completeness errors (spec rev 4 clarification)
+    return tasks
+
+
+def _load_pair_rows(path, tasks):
     for n, r in read_csv(path, PAIRS_HEADER):
         task = want(path, n, "task", r["task"], TASK_RE, "lowercase letters, digits and '-' only")
         pair = int(want(path, n, "pair", r["pair"], re.compile(r"[1-8]\Z"), "a number from 1 to 8"))
@@ -869,12 +906,8 @@ def load_pairs(path):
             raise MeasureError(path, n, "arm", "pair already has this arm")
         if any(a["order"] == r["order"] for a in arms.values()):
             raise MeasureError(path, n, "order", "both runs of a pair have the same order")
+        t.setdefault("model_line", n)
         arms[r["arm"]] = dict(order=r["order"], tokens=tokens, line=n, **nums)
-    for task, t in tasks.items():
-        for pair, arms in t["pairs"].items():
-            if len(arms) != 2:
-                raise MeasureError(path, max(a["line"] for a in arms.values()), "arm", "pair is missing its other run")
-    return tasks
 
 
 def load_overhead(path, root, tasks):
@@ -887,8 +920,13 @@ def load_overhead(path, root, tasks):
         if task not in tasks:
             raise MeasureError(path, n, "task", "not in the pairs file")
         skill = r["skill"]
-        if not (NAME_RE.match(skill) and len(skill) <= 64) or skill not in os.listdir(skills_dir):
-            raise MeasureError(path, n, "skill", "not a skill folder under skills/")
+        try:
+            ok = NAME_RE.match(skill) and len(skill) <= 64 and skill in os.listdir(skills_dir) and \
+                os.path.isfile(os.path.join(skills_dir, skill, "SKILL.md"))
+        except OSError:
+            ok = False
+        if not ok:
+            raise MeasureError(path, n, "skill", "not a skill folder with SKILL.md under ROOT/skills/")
         nums = {c: int(want(path, n, c, r[c], INT_RE, "whole number without separators"))
                 for c in ("sessions_per_week", "uses_per_week", "mistrigger_body_tokens_per_week")}
         with open(os.path.join(skills_dir, skill, "SKILL.md"), "rb") as fh:
@@ -912,6 +950,10 @@ def sign_test_p(wins, n):
     return Fraction(sum(math.comb(n, k) for k in range(wins, n + 1)), 2 ** n)
 
 
+def frac(fr):
+    return "%d/%d" % (fr.numerator, fr.denominator)
+
+
 def fmt(fr, places=6):
     q = round(Fraction(fr) * 10 ** places)  # round() on a Fraction is exact half-even
     sign = "-" if q < 0 else ""
@@ -927,7 +969,8 @@ def analyse(task, t, prices, over):
     res["capped_failed"] = tuple(sum(1 for p in pairs if p[a]["human_turns"] == 5 and p[a]["checks_passed"] < t["checks_total"])
                                  for a in ("prompt", "skill"))
     if not t["tokens"]:
-        res.update(verdict="NO TOKEN CLAIM", plain="NO TOKEN CLAIM: the tool showed no token split; checks and turns only.")
+        res.update(verdict="NO TOKEN CLAIM", plain="NO TOKEN CLAIM: the tool showed no token split; checks and turns only.",
+                   net_na=bool(over))
         return res
     price = prices[t["model"]]
     d = [cost(p["prompt"]["tokens"], price) - cost(p["skill"]["tokens"], price) for p in pairs]
@@ -941,7 +984,7 @@ def analyse(task, t, prices, over):
         res["p"] = p
         if p <= Fraction(5, 100) and checks_ok:
             res.update(verdict="PASS", plain="PASS: skill cheaper in %d of 8 paired runs (%s%% likely by chance alone; "
-                       "exact %s); checks not lower." % (wins, fmt(p * 100, 1), p))
+                       "exact %s); checks not lower." % (wins, fmt(p * 100, 1), frac(p)))
         elif not checks_ok:
             res.update(verdict="FAIL", plain="FAIL: checks lower (skill %d, prompt %d)." % (res["checks"][1], res["checks"][0]))
         else:
@@ -961,15 +1004,17 @@ def render_measure(results, prices):
         out.append("  pairs %d of 8, model %s, skill ran first in %d/%d" % (r["pairs"], r["model"], r["skill_first"], r["pairs"]))
         if "wins" in r:
             out.append("  skill cheaper %d, dearer %d, equal %d; sign test p = %s" % (
-                r["wins"], r["losses"], r["ties"], "n/a" if r["p"] is None else "%s (%s)" % (r["p"], fmt(r["p"]))))
+                r["wins"], r["losses"], r["ties"], "n/a" if r["p"] is None else "%s (%s)" % (frac(r["p"]), fmt(r["p"]))))
             out.append("  saving per use USD: median %s, mean %s" % (fmt(r["d_median"]), fmt(r["d_mean"])))
         else:
-            out.append("  cost: n/a (no token claim)")
+            out.append("  cost: n/a (no token claim); sign test p = n/a")
         out.append("  human turns saved (median) %s; checks passed prompt %d, skill %d; capped and failed prompt %d, skill %d" % (
             fmt(r["turn_median"], 1), r["checks"][0], r["checks"][1], r["capped_failed"][0], r["capped_failed"][1]))
         if "net_median" in r:
             out.append("  net weekly saving USD (estimate: input price, once per session, chars/4): median %s, mean %s -> %s" % (
                 fmt(r["net_median"]), fmt(r["net_mean"]), "POSITIVE" if r["net_median"] > 0 else "NOT POSITIVE"))
+        elif r.get("net_na"):
+            out.append("  net weekly saving: n/a (no token claim)")
         out.append("  " + r["plain"])
         out.append("")
     good = sum(1 for r in results if r["verdict"] == "PASS" and r.get("net_median", 0) > 0)
@@ -984,10 +1029,10 @@ def run_measure(args):
     try:
         tasks = load_pairs(args.pairs)
         prices = load_prices(args.prices)
+        missing = sorted(t["model_line"] for t in tasks.values() if t["tokens"] and t["model"] not in prices)
+        if missing:
+            raise MeasureError(args.pairs, missing[0], "model", "no price row for this model in the prices file")
         over = load_overhead(args.overhead, args.root, tasks) if args.overhead else {}
-        for task, t in sorted(tasks.items()):
-            if t["tokens"] and t["model"] not in prices:
-                raise MeasureError(args.prices, 0, "model", "no price row for a model used in the pairs file")
         results = [analyse(task, t, prices, over.get(task)) for task, t in sorted(tasks.items())]
     except MeasureError as e:
         sys.stderr.write(str(e) + "\n")

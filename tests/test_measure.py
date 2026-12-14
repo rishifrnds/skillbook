@@ -21,7 +21,7 @@ HDR = "task,pair,arm,order,model,input_tokens,output_tokens,cache_write_tokens,c
 PHDR = "model,input,output,cache_write,cache_read,price_date"
 OHDR = "task,skill,sessions_per_week,uses_per_week,mistrigger_body_tokens_per_week"
 PRICES = PHDR + "\nm1,3,15,3.75,0.30,2026-12-01\n"
-SIGN_TABLE = ["1", "255/256", "247/256", "219/256", "163/256", "93/256", "37/256", "9/256", "1/256"]
+SIGN_TABLE = ["1/1", "255/256", "247/256", "219/256", "163/256", "93/256", "37/256", "9/256", "1/256"]
 
 
 def row(task, pair, arm, order, inp, out=0, cw=0, cr=0, cp=4, ct=4, turns=1, model="m1"):
@@ -341,9 +341,6 @@ class TestTemplateAndCli(unittest.TestCase):
         self.assertNotIn(b"Traceback", p.stderr)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestHowTo(unittest.TestCase):
     def test_measure_doc_covers_the_method(self):
@@ -354,3 +351,77 @@ class TestHowTo(unittest.TestCase):
                        "python scripts/skillbook.py measure measurements/pairs.csv", "templates/measurements/"]:
             self.assertIn(phrase, t)
         self.assertLessEqual(len(t.splitlines()), 60)
+
+
+class TestAuditGaps(unittest.TestCase):
+    def test_skill_first_count(self):
+        rows = [HDR]
+        for i in range(1, 9):
+            so, po = ("1", "2") if i <= 6 else ("2", "1")
+            rows += [row("t1", i, "prompt", po, 10), row("t1", i, "skill", so, 5)]
+        self.assertIn("skill ran first in 6/8", run(Files(self, "\n".join(rows) + "\n"))[1])
+
+    def test_n1_median_and_negative_net(self):
+        out = run(Files(self, pairs_from_d([-1000000])))[1]
+        self.assertIn("median -3.000000", out)
+        o = OHDR + "\nt1,meeting-notes-to-actions,0,4,0\n"
+        out = run(Files(self, pairs_from_d([-1000000] * 8), PRICES, o))[1]
+        self.assertIn("median -12.000000", out)
+        self.assertIn("NOT POSITIVE", out)
+
+    def test_no_token_claim_prints_na_lines(self):
+        rows = [HDR] + [row("t1", i, a, o, None) for i in range(1, 9) for a, o in (("prompt", "1"), ("skill", "2"))]
+        o = OHDR + "\nt1,meeting-notes-to-actions,1,1,0\n"
+        out = run(Files(self, "\n".join(rows) + "\n", PRICES, o))[1]
+        self.assertIn("sign test p = n/a", out)
+        self.assertIn("net weekly saving: n/a (no token claim)", out)
+
+    def test_error_order_prices_before_overhead_and_rows_before_pairs(self):
+        bad_over = OHDR + "\nt1,nope,1,1,0\n"
+        code, out, err = run(Files(self, pairs_from_d([3] * 8).replace(",m1,", ",m9,"), PRICES, bad_over))
+        self.assertIn("pairs.csv:2: model: no price row", err)
+        text = HDR + "\n" + row("t1", 1, "prompt", "1", 5) + "\nt1,2,prompt,1,m1,01,0,0,0,4,4,1\n"
+        code, out, err = run(Files(self, text))
+        self.assertIn("pairs.csv:3: input_tokens:", err)  # row error before the incomplete pair 1
+
+    def test_overhead_root_problems_are_exit_2(self):
+        f = Files(self, pairs_from_d([3] * 8), PRICES, OHDR + "\nt1,meeting-notes-to-actions,1,1,0\n")
+        empty = tempfile.mkdtemp(prefix="sbroot_")
+        self.addCleanup(shutil.rmtree, empty, True)
+        a = f.argv()
+        a[a.index("--root") + 1] = empty
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = sb.main(a)
+        self.assertEqual(code, 2)
+        self.assertIn("overhead.csv:2: skill:", err.getvalue())
+        os.makedirs(os.path.join(empty, "skills", "meeting-notes-to-actions"))
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            self.assertEqual(sb.main(a), 2)
+
+    def test_oversize_file_rejected(self):
+        big = pairs_from_d([3] * 8) + ("t9,1,prompt,1,m1,1,0,0,0,4,4,1\n" * 160000)
+        code, out, err = run(Files(self, big))
+        self.assertEqual(code, 2)
+        self.assertIn("larger than 4 MB", err)
+
+    def test_impossible_date(self):
+        code, out, err = run(Files(self, pairs_from_d([3] * 8), PHDR + "\nm1,3,15,3.75,0.30,2026-99-99\n"))
+        self.assertEqual(code, 2)
+        self.assertIn("not a real date", err)
+
+    def test_sentinel_every_pairs_cell(self):
+        s = "SENTINEL9F3"
+        cols = HDR.split(",")
+        good = "t1,1,prompt,1,m1,1,0,0,0,4,4,1".split(",")
+        for i in range(len(cols)):
+            cells = list(good)
+            cells[i] = s
+            code, out, err = run(Files(self, HDR + "\n" + ",".join(cells) + "\n"))
+            with self.subTest(col=cols[i]):
+                self.assertEqual(code, 2)
+                self.assertNotIn(s, out + err)
+
+
+if __name__ == "__main__":
+    unittest.main()

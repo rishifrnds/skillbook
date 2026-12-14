@@ -8,7 +8,7 @@ task notes-to-actions: PASS
 
 task status-update: NO TOKEN CLAIM
   pairs 8 of 8, model model-b, skill ran first in 4/8
-  cost: n/a (no token claim)
+  cost: n/a (no token claim); sign test p = n/a
   human turns saved (median) 3.5; checks passed prompt 40, skill 48; capped and failed prompt 8, skill 0
   NO TOKEN CLAIM: the tool showed no token split; checks and turns only.
 
