@@ -110,6 +110,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) .engineering/requirements/F12/, scripts/skillbook.py, tests/test_catalog.py, docs/CURSOR_QUESTIONS.md
   next: merge; dashboard; next requirement PR checklist + CONTRIBUTING
 
+- [F05-CR1-001] 2026-12-14T11:40:00Z  status: done
+  what: User approved R3-02. Lint E-CATALOGTEXT added via shared catalog_text_problems (lint + catalog backstop); RULES_VERSION 2; tests first (55 failing) then 216 OK; mutation 36/36 lint + 6/6 catalog; goldens differ only in rules version
+  artifacts: (this commit) scripts/skillbook.py, tests/test_lint.py, tests/test_catalog.py, tests/golden/*, CATALOG.md, F05 spec CR1, F12 ledger R3-02
+  next: independent review + audit of CR1, merge
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

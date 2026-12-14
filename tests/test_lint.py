@@ -37,7 +37,7 @@ EXPECTED_CODES = {
     "E-TESTS": "ERROR", "F-URL": "FLAG", "F-NET": "FLAG", "F-INSTALL": "FLAG", "F-BLOB": "FLAG",
     "F-EXEC": "FLAG", "F-SECRETPATH": "FLAG", "F-INJECT": "FLAG", "F-INTERNAL": "FLAG",
     "F-HTMLCOMMENT": "FLAG", "F-ESCAPED": "FLAG", "F-CREDASSIGN": "FLAG", "F-DUPLICATE": "FLAG",
-    "I-TOKENS": "INFO", "I-NOREGISTRY": "INFO",
+    "I-TOKENS": "INFO", "I-NOREGISTRY": "INFO", "E-CATALOGTEXT": "ERROR",
 }
 
 DESC = "Use when the user pastes meeting notes and wants action items. Produces a short list."
@@ -290,6 +290,43 @@ class TestDirected(Base):
         self.assertHas(self.repo({"s1": files}), "E-FILENAME")
         out = json.loads(run_main(["lint", self.repo({"s1": files}).root, "--json"])[1])
         self.assertTrue(any(f["path"].startswith("<invalid name #") for f in out["findings"]))
+
+    def test_E_CATALOGTEXT_description_each_alternative(self):
+        for t in ["see https://x", "www.x.org", "WWW.X.ORG", "a@b", "item (#12)", "ftp://h"]:
+            with self.subTest(t=t):
+                r = self.repo({"s1": good_files(desc="Use when %s matters." % t)})
+                self.assertHas(r, "E-CATALOGTEXT", "skills/s1/SKILL.md", 3)
+
+    def test_E_CATALOGTEXT_registry_fields(self):
+        cases = [("owner", 1, REG.replace("owner: alice", "owner: me@x")),
+                 ("owner", 1, REG.replace("owner: alice", "owner: www.team.org")),
+                 ("verified_tool", 8, REG.replace("verified_tool: cursor", "verified_tool: tool (#3)")),
+                 ("verified_tool", 8, REG.replace("verified_tool: cursor", "verified_tool: " + "x" * 41)),
+                 ("verified_tool", 8, REG.replace("verified_tool: cursor", "verified_tool: a+b")),
+                 ("verified_date", 10, REG.replace("2026-12-14", "14/12/2026")),
+                 ("verified_date", 10, REG.replace("2026-12-14", "2026-12-14 see https://x"))]
+        for field, line, reg in cases:
+            with self.subTest(field=field, reg=reg[-30:]):
+                r = self.repo(registry={"s1": reg})
+                self.assertHas(r, "E-CATALOGTEXT", "registry/s1.yaml", line)
+                out = run_main(["lint", r.root])[1]
+                self.assertIn(field, out)
+
+    def test_E_CATALOGTEXT_absent_for_ordinary_text(self):
+        r = self.repo({"s1": good_files(desc="Use when reviewing C# style, 100% coverage and $5 costs.")},
+                      {"s1": REG.replace("owner: alice", "owner: Pat O'Neil").replace("verified_tool: cursor",
+                                                                                     "verified_tool: cursor 2.6_x")})
+        self.assertLacks(r, "E-CATALOGTEXT")
+
+    def test_E_CATALOGTEXT_message_never_echoes_value(self):
+        r = self.repo(registry={"s1": REG.replace("owner: alice", "owner: secretname@corp")})
+        self.assertNotIn("secretname", run_main(["lint", r.root])[1])
+
+    def test_E_CATALOGTEXT_single_skill_mode_checks_description(self):
+        r = self.repo({"s1": good_files(desc="Use when a@b writes.")})
+        code, out = run_main(["lint", "--skill", os.path.join(r.root, "skills", "s1")])
+        self.assertEqual(code, 1)
+        self.assertIn("E-CATALOGTEXT", out)
 
     def test_F_DUPLICATE(self):
         d1 = "Use when meeting notes need action items extracted quickly."
@@ -746,6 +783,7 @@ ERROR_TRIGGERS = {
     "E-SECRET": lambda: {"s1": dict(good_files(), **{"references/x.md": CAT("AK", "IA", "C" * 16)})},
     "E-TESTS": lambda: {"s1": {k: v for k, v in good_files().items() if k != "tests/expected.md"}},
     "E-LAYOUT": lambda: {"s1": dict(good_files(), **{"/".join(["d"] * 9) + "/x": "x\n"})},
+    "E-CATALOGTEXT": lambda: {"s1": good_files(desc="Use when a@b writes.")},
 }
 
 

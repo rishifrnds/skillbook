@@ -22,7 +22,7 @@ import sys
 import unicodedata
 
 TOOL_VERSION = "1.0"
-RULES_VERSION = 1
+RULES_VERSION = 2
 
 ERROR, FLAG, INFO = "ERROR", "FLAG", "INFO"
 CODES = {
@@ -61,6 +61,7 @@ CODES = {
     "F-DUPLICATE": (FLAG, "description nearly duplicates another skill"),
     "I-TOKENS": (INFO, "estimated description tokens"),
     "I-NOREGISTRY": (INFO, "single-skill mode: registry and duplicate checks skipped"),
+    "E-CATALOGTEXT": (ERROR, "text the Git host would turn into a link, or a malformed verified_ value"),
 }
 
 # Cc|Cf|Zl|Zp @ Unicode 15.0.0 + Default_Ignorable extras; TAB/LF removed; CR handled by the CRLF rule.
@@ -303,6 +304,19 @@ def split_frontmatter(text):
     return "\n".join(lines[1:end]), None
 
 
+def catalog_text_problems(field, value):
+    """Shared by lint (E-CATALOGTEXT) and catalog (F010 backstop). Returns reasons; never the value."""
+    probs = []
+    if F010_RE.search(value):
+        probs.append("contains a URL, 'www.', '@' or '#<number>', which the Git host turns into links; reword "
+                     "(e.g. 'number 3', 'the Override annotation') and put links in references/")
+    if field == "verified_date" and value and not DATE_RE.match(value):
+        probs.append("must be YYYY-MM-DD")
+    if field == "verified_tool" and value and not TOOL_RE.match(value):
+        probs.append("only letters, digits, space, '.', '_' or '-', up to 40")
+    return probs
+
+
 def check_frontmatter(lint, text, folder, rel):
     """Return (description, description_line) or (None, 0)."""
     inner, reason = split_frontmatter(text)
@@ -330,6 +344,8 @@ def check_frontmatter(lint, text, folder, rel):
             lint.emit("E-DESC", rel, ln("description"), "more than 2 sentences")
         if "use when" not in low:
             lint.emit("E-DESC", rel, ln("description"), "must say 'use when'")
+        for why in catalog_text_problems("description", desc.strip()):
+            lint.emit("E-CATALOGTEXT", rel, ln("description"), "description " + why)
         if BROAD_ERR.search(low):
             lint.emit("E-BROAD", rel, ln("description"))
         elif BROAD_FLAG.search(low):
@@ -443,6 +459,9 @@ def check_registry(lint, absfile, rel, has_scripts):
     for key in sorted(REG_OPTIONAL & set(data)):
         if not vals[key]:
             lint.emit("F-UNVERIFIED", rel, lines_of[key], key)
+    for key in ("owner", "verified_tool", "verified_date"):
+        for why in catalog_text_problems(key, data.get(key, "").strip()):
+            lint.emit("E-CATALOGTEXT", rel, lines_of[key], key + " " + why)
     if vals.get("reads_untrusted_input") == "yes" and (
             vals.get("outbound", "none") != "none" or vals.get("executes", "no") != "no"):
         lint.emit("E-CAPABILITY", rel, lines_of["reads_untrusted_input"],
@@ -626,18 +645,10 @@ def collect(root):
 
 
 def catalog_refusals(skills):
-    problems = []
-    for s in skills:
-        for field in ("description", "owner", "verified_tool", "verified_date"):
-            if F010_RE.search(s[field]):
-                problems.append((s["name"], field, "contains a URL, 'www.', '@' or '#<number>', which the Git host "
-                                 "turns into links; reword (e.g. 'number 3', 'the Override annotation') and put "
-                                 "links in references/"))
-        if s["verified_date"] and not DATE_RE.match(s["verified_date"]):
-            problems.append((s["name"], "verified_date", "must be YYYY-MM-DD"))
-        if s["verified_tool"] and not TOOL_RE.match(s["verified_tool"]):
-            problems.append((s["name"], "verified_tool", "only letters, digits, space, '.', '_' or '-', up to 40"))
-    return problems
+    """Backstop: same rules as lint's E-CATALOGTEXT."""
+    return [(s["name"], field, why) for s in skills
+            for field in ("description", "owner", "verified_tool", "verified_date")
+            for why in catalog_text_problems(field, s[field])]
 
 
 def sort_key(s):

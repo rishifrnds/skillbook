@@ -113,7 +113,7 @@
    "path": "skills/weekly-status-from-notes/SKILL.md"
   }
  ],
- "rules_version": 1,
+ "rules_version": 2,
  "summary": {
   "description_tokens_total": 121,
   "errors": 0,

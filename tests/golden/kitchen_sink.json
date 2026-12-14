@@ -57,7 +57,7 @@
    "path": "skills/s2/references/x.md"
   }
  ],
- "rules_version": 1,
+ "rules_version": 2,
  "summary": {
   "description_tokens_total": 29,
   "errors": 3,
