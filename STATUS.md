@@ -1,5 +1,5 @@
 # STATUS — skillbook
-_Last updated: 2026-12-14T23:15:00Z_
+_Last updated: 2026-12-15T00:05:00Z_
 
 ## Session
 - ID: 20261213T164019Z-Rishi_PC-dc0398
@@ -8,12 +8,12 @@ _Last updated: 2026-12-14T23:15:00Z_
 - Lock held: yes
 
 ## Right now
-F22 merged and pushed; remaining features blocked on people (see BLOCKERS.md).
+Writing AGENTS.md and human guides so Cursor agents can work on the repo; main is protected (F15), changes land by pull request.
 
 ## Active step
-- Step ID: none (F05-006 done)
-- Sub-state: idle
-- Started: 2026-12-13T16:40:19Z
+- Step ID: DOC-002
+- Sub-state: pull request
+- Started: 2026-12-14T23:45:00Z
 
 ## Last commit
 - SHA: bbef030
@@ -21,7 +21,7 @@ F22 merged and pushed; remaining features blocked on people (see BLOCKERS.md).
 - Time: 2026-12-13T16:46:00Z
 
 ## Next action (one step ahead)
-Collect the results of the 10 checks in docs/CURSOR_FEASIBILITY.md and the mode A or B choice; stop when ADR-004 is accepted or revised.
+Merge the guides PR; next agent-ready tasks are FIX-HOOK and FIX-STOPGO-HELP (docs/FEATURE_TRIAGE.md); the rest waits on people (BLOCKERS.md).
 
 ## If I crash right now, resume by:
-Run `git status`; if files are uncommitted, commit them as "chore: init project state system". The dashboard is already published (dashboard/README.md has the slug); do not republish it. Then read the dashboard request queue and start P1-002.
+Run `git status` on branch docs/agent-and-human-guides; commit anything uncommitted with a STATUS.md update, push the branch, and finish its pull request (checks green, then merge). main is protected: never push to it directly.

@@ -255,23 +255,30 @@ No archives yet — first phase in progress.
   artifacts: (this commit) F15 spec, docs/SIGNOFF_PACKAGE.md, tests/test_templates.py
   next: from now on every merge goes through a PR with green checks
 
+- [DOC-001] 2026-12-14T23:40:00Z  status: done
+  what: guides for agents and humans: AGENTS.md (hard rules, setup, commands, workflow, state, parallel agents), .cursor/rules/skillbook.mdc, README.md, docs/MAINTAINING.md (roles, briefing template, reviewing agent PRs); TestGuides; full suite OK; review running
+  artifacts: (this commit) AGENTS.md, .cursor/rules/skillbook.mdc, README.md, docs/MAINTAINING.md, tests/test_templates.py
+  next: apply review, PR, merge
+
+- [DOC-002] 2026-12-14T23:55:00Z  status: done
+  what: guide review PASS WITH FINDINGS applied: hook behaviour and its known bug stated, never --no-verify; agents do only the briefed task; no .session-lock / Session block changes; (this commit) convention; no rotation; rebase before PR; dashboard entry; push only when briefed; Git Bash note; stopgo --help exit noted; brittle phrase tests trimmed; FEATURE_TRIAGE and Pending Steps refreshed with FIX-HOOK and FIX-STOPGO-HELP
+  artifacts: (this commit) AGENTS.md, docs/MAINTAINING.md, docs/FEATURE_TRIAGE.md, MEMORY.md, tests/test_templates.py
+  next: PR, merge
+
+- [DOC-003] 2026-12-15T00:05:00Z  status: done
+  what: CI tests (ubuntu) failed on PR #4: TestGuides read the branch pattern `docs/...` as a path (Windows resolves it to docs/, Linux does not); pattern rewritten as `docs/<short-name>`; protection blocked the merge as designed, no --admin used
+  artifacts: (this commit) AGENTS.md
+  next: re-run checks, merge PR #4
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
 ## Pending Steps
-<!-- Ordered per docs/FEATURE_TRIAGE.md. One feature per branch; merge to main and push after sign-off. -->
+<!-- Ordered per docs/FEATURE_TRIAGE.md "Next". One task per branch and pull request; main is protected. -->
 
-1. [F08] PR reviewer checklist + CODEOWNERS
-2. [F17] CONTRIBUTING.md author guide
-3. [F14] CI workflow (lint, catalog --check, tests)
-4. [F10/F11] Token measurement tool
-5. [F21] Stop/go calculator
-6. [F19] Pulse form text + anonymous aggregation
-7. [F20] Incident route
-8. [F13] INSTALL.md for Cursor
-9. [F16] Seed skills to 15-20 (Lane A)
-10. [F22] Phase 2 sign-off package draft
-Blocked on people: F01, F15, F18, Cursor/host confirms. Deferred by playbook: F23-F30.
+1. [FIX-HOOK] pre-commit hook reads the previous commit's message
+2. [FIX-STOPGO-HELP] stopgo --help exits 2
+Blocked on people: F01, F15b, F18, Cursor/host confirms, secret scanner. Deferred by playbook: F23-F30.
 
 ## Current Phase
 Phase 1: Foundation + playbook Phase 0 kit (no-admin, local-first)
