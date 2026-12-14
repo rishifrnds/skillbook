@@ -12,6 +12,7 @@ Status: pilot (Phase 1). Lane A subjects only (general work practice). See `CATA
 | Report a problem with a skill | the skill's feedback link in `CATALOG.md`; for data or secrets, `docs/INCIDENTS.md` |
 | Run or maintain the project, or brief an AI agent | `docs/MAINTAINING.md` |
 | Work on this repo as an AI agent | `AGENTS.md` |
+| Test the pilot inside Synopsys and collect the open answers | `docs/SNPS_HANDOFF.md` |
 | Understand the program and its rules | `docs/PLAYBOOK.md`, `DECISIONS.md` |
 
 ## Quick check before a pull request

@@ -373,3 +373,21 @@ class TestGuides(unittest.TestCase):
         m = read("docs", "MAINTAINING.md")
         self.assertIn("AGENTS.md", m)
         self.assertTrue(os.path.exists(os.path.join(REPO, "dashboard", "README.md")))
+
+
+class TestSnpsHandoff(unittest.TestCase):
+    """The handoff form asks every open question, and keeps confidential detail out of what comes back."""
+
+    def test_every_cursor_question_is_asked(self):
+        h = read("docs", "SNPS_HANDOFF.md")
+        ids = re.findall(r"^\| ([A-H][0-9]+) \|", read("docs", "CURSOR_QUESTIONS.md"), re.M)
+        self.assertGreaterEqual(len(ids), 36)
+        for qid in ids:
+            self.assertRegex(h, r"(?m)(^| / |^- )" + qid + r" ", qid)
+        for n in range(1, 11):
+            self.assertIn("- P%d " % n, h)
+
+    def test_privacy_and_no_push_rules(self):
+        h = read("docs", "SNPS_HANDOFF.md")
+        for phrase in ["never push to github.com from this network", "INTERNAL_NOTES.md", "Never guess", "by role"]:
+            self.assertIn(phrase, h)
