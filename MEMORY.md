@@ -135,6 +135,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) .github/*, tests/test_templates.py, .engineering/requirements/F08/spec.md
   next: merge + push F08; F17
 
+- [F17-001] 2026-12-14T13:30:00Z  status: done
+  what: CONTRIBUTING.md one-page author guide (lanes, prohibited content, 8 §6 rules, habits adapted from semiskill/skillshare, instructions-are-code, capability rule, commands, PR flow, incidents); 7 content tests incl. commands actually run
+  artifacts: (this commit) CONTRIBUTING.md, tests/test_templates.py, .engineering/requirements/F17/spec.md
+  next: independent review, merge, push
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
