@@ -24,7 +24,7 @@
 ## 4. Architecture
 - One Git repository, today **public on GitHub.com** with Lane A content only (company host **Confirm** H1). Skills are `skills/<name>/SKILL.md` in the open Agent Skills format; governance fields live in `registry/<name>.yaml` outside the skill (ADR-001).
 - Every change is a pull request. CI runs the gate code (lint, `catalog --check`) **from `main`** against the change, plus the test suite on Linux and Windows (F14).
-- A pull request can still edit `gate.yml` and the tests. The mitigation is code-owner review on `/.github/`, `/scripts/` and `/tests/`, which needs branch protection; that is **not yet set** (F15). CI is verified on pushes to `main` and on a pull request (test PR #1, run 49246756856: gate from `main` 1f75bd6 against the PR commit; tests pass on Linux and Windows).
+- A pull request can still edit `gate.yml` and the tests. Branch protection on `main` (F15, set 2026-12-14, applies to admins too): changes only by pull request, with `gate` and both `tests` jobs passing on an up-to-date branch; no force pushes or deletion. Required code-owner review on `/.github/`, `/scripts/` and `/tests/` is **not yet set**: with one code owner, no one but the author could approve. CI is verified on pushes to `main` and on a pull request (test PR #1, run 49246756856: gate from `main` 1f75bd6 against the PR commit; tests pass on Linux and Windows).
 - Colleagues install from the Cursor team marketplace fed by this repo (ADR-004, proposed; **Confirm** C1). `CATALOG.md` is the "check before you build" page.
 
 ## 5. Threat model and controls
@@ -35,7 +35,7 @@
 | Secrets or customer data in a skill | Lane A subjects only; lint secret shapes; reviewer checklist | In place |
 | Secrets missed by lint | Approved secret scanner (**Confirm** §3 row 9); PLAYBOOK §7a needs a scanner or a written waiver before Phase 1 | Not in place; no waiver yet |
 | Hidden text | Lint rejects hidden and control characters against a Unicode 15.0.0 table generated from Python's `unicodedata` | In place (limits below) |
-| A pull request weakening the gate | Gate code from `main`; CODEOWNERS; branch protection | Partial: branch protection not set (F15) |
+| A pull request weakening the gate | Gate code from `main`; required checks via branch protection (F15); CODEOWNERS | Partial: code-owner review not required until co-authors are named |
 | Unreviewed skills published from Cursor's UI | Not used for shared skills (CONTRIBUTING, INSTALL); "Allow Members to Publish" setting (**Confirm** B2) | Proposed |
 | A finding reaching colleagues | Incident route: private reporting while public, revoke via repo and Cursor admin, purge (docs/INCIDENTS.md) | Written; not yet exercised |
 
