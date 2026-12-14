@@ -6,7 +6,7 @@
    "pass": true
   },
   {
-   "detail": "179 tests, 0 skipped",
+   "detail": "185 tests, 0 skipped",
    "gate": "directed/negative/boundary/property/oracle/determinism/perf suite",
    "pass": true
   },
@@ -21,7 +21,7 @@
    "pass": true
   },
   {
-   "detail": "summary: 0 errors, 13 flags, 3 skills (lint 1.0, rules 1)",
+   "detail": "summary: 0 errors, 13 flags, 3 skills (lint 1.0, rules 2)",
    "gate": "live skills/: exit 0",
    "pass": true
   },
@@ -42,8 +42,8 @@
   }
  ],
  "hashes": {
-  "scripts/skillbook.py": "718ccb7287f96ba3",
-  "tests/test_lint.py": "a43527937d6fcc50",
+  "scripts/skillbook.py": "714d58d7c7969412",
+  "tests/test_lint.py": "e06abd53d5c4fa91",
   "tests/test_lint_mutation.py": "2c72880f66f34da0"
  },
  "pending_outside_approval": [
