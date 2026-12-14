@@ -153,7 +153,7 @@ class TestContributing(unittest.TestCase):
             self.assertIn(a, self.low)
 
     def test_lanes_export_and_prohibited(self):
-        for phrase in ["lane a (open now)", "lane b (only once approved in writing)", "closed:",
+        for phrase in ["lane a (open now)", "lane b (only once approved in writing; not open yet", "closed:",
                        "export control", "credentials, tokens or keys", "source: synthetic", "no @, no email"]:
             self.assertIn(phrase, self.low)
 
@@ -167,7 +167,9 @@ class TestContributing(unittest.TestCase):
         for cmd in ["python scripts/skillbook.py lint --skill skills/<name>", "python scripts/skillbook.py lint ",
                     "python scripts/skillbook.py catalog ", "python scripts/skillbook.py catalog --check"]:
             self.assertIn(cmd, self.t)
-        for phrase in ["origin/main", "labelled `incident`", "skill: <name>", "verified_date"]:
+        for phrase in ["labelled `incident`", "skill: <name>", "verified_date", "copy `templates/skill/` to `skills/<name>/`",
+                       "`registry/<name>.yaml`", "Do not publish a skill directly from Cursor", "`reads_untrusted_input: yes`",
+                       "under 300 characters", "no obfuscation", "security contact and a co-author must both approve"]:
             self.assertIn(phrase, self.t)
 
     def test_one_page(self):

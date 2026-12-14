@@ -9,3 +9,7 @@ Out of scope: the recorded 45-minute authoring session (needs a person; stays op
 - The literal commands `python scripts/skillbook.py lint`, `lint --skill`, `catalog`, `catalog --check` appear.
 - At most 130 lines (one page in a rendered view).
 - One independent review.
+
+## Review (independent, 2026-12-14): PASS WITH FINDINGS, all applied
+1. Where templates are copied and naming rule. 2. `reads_untrusted_input` named in the capability rule; `domain` in rule 8. 3. "Do not publish directly from Cursor's UI"; install points to INSTALL.md (F13). 4. Full §4 script conditions incl. security contact + co-author. 5. Exact lint behaviour (refused vs flagged phrases, 300 characters). 6. Reviewer detail cut; frontmatter glossed. 7. Prerequisites; Lane B status and domain.
+Note: `INSTALL.md` is referenced and is delivered by F13 (next in the triage order).

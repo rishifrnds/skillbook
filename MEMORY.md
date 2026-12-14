@@ -140,6 +140,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) CONTRIBUTING.md, tests/test_templates.py, .engineering/requirements/F17/spec.md
   next: independent review, merge, push
 
+- [F17-002] 2026-12-14T13:45:00Z  status: done
+  what: F17 review PASS WITH FINDINGS applied (7 items); 17 template tests OK + 1 expected failure; full suite OK
+  artifacts: (this commit) CONTRIBUTING.md, tests/test_templates.py, F17 spec
+  next: merge + push; F14 CI
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
