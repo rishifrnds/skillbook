@@ -216,5 +216,86 @@ class TestTemplateGolden(unittest.TestCase):
         self.assertIn("measurements/pulse.csv", lines)
 
 
+
+def golden_check(tc, name, data):
+    gpath = os.path.join(HERE, "golden", name)
+    if os.environ.get("UPDATE_GOLDEN") == "1":
+        old = open(gpath, "rb").read() if os.path.exists(gpath) else None
+        if old != data:
+            with open(gpath, "wb") as fh:
+                fh.write(data)
+            tc.fail("golden %s rewritten; review the diff, then rerun without UPDATE_GOLDEN" % name)
+    with open(gpath, "rb") as fh:
+        tc.assertEqual(data, fh.read())
+
+
+class TestAuditGaps(unittest.TestCase):
+    def cli(self, st, *extra):
+        return subprocess.run([sys.executable, SCRIPT] + st.argv(*extra), capture_output=True)
+
+    def test_go_and_not_ready_goldens_and_exit_codes(self):
+        p = self.cli(Set(self))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        golden_check(self, "stopgo_go.txt", p.stdout)
+        p = self.cli(Set(self, pulse=pulse((1, 10, 6, 3), (2, 10, 6, 3), (3, 10, 6, 3))))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        golden_check(self, "stopgo_not_ready.txt", p.stdout)
+        p = self.cli(Set(self, evidence="item,value\n"))
+        self.assertEqual(p.returncode, 2)
+        self.assertNotIn(b"Traceback", p.stderr)
+        p = subprocess.run([sys.executable, SCRIPT, "stopgo"], capture_output=True)
+        self.assertEqual(p.returncode, 2)
+
+    def test_no_token_claim_never_counts(self):
+        p, o = pass_tasks(("a-b", "a1", "ab"))
+        rows = [l for l in p.splitlines()]
+        rows += [row("nt", i, a, od, None) for i in range(1, 9) for a, od in (("prompt", "1"), ("skill", "2"))]
+        o += "nt,c1,1,10,0\n"
+        out = run(Set(self, pairs="\n".join(rows) + "\n", overhead=o))[1]
+        self.assertIn("FAIL Measured savings: 3 skills", out)
+
+    def test_file_order_across_all_inputs(self):
+        bad = "garbage\n"
+        order = [("pulse", "pulse.csv"), ("evidence", "evidence.csv"), ("pairs", "pairs.csv"), ("prices", "prices.csv"),
+                 ("overhead", "overhead.csv")]
+        for i, (key, fname) in enumerate(order):
+            kw = {k: bad for k, _ in order[i:]}
+            st = Set(self, **{k: v for k, v in kw.items() if k in ("pulse", "evidence", "pairs", "overhead")})
+            if "prices" in kw:
+                with open(os.path.join(st.d, "prices.csv"), "w", newline="\n") as fh:
+                    fh.write(bad)
+            code, out, err = run(st)
+            self.assertEqual(code, 2)
+            self.assertIn(fname + ":", err, key)
+
+    def test_outside_reach_fails_criterion_4(self):
+        ev = EVID_OK.replace("findings_reported,0", "findings_reported,1").replace("contained_2_days,0", "contained_2_days,1") \
+            .replace("outside_pilot,0", "outside_pilot,1")
+        self.assertIn("NO-GO: failed Findings contained.", run(Set(self, evidence=ev))[1])
+
+    def test_unknown_item_and_outside_greater_than_reported(self):
+        code, out, err = run(Set(self, evidence=EVID_OK + "colour,1\n"))
+        self.assertEqual(code, 2)
+        self.assertIn("evidence.csv:7: item: unknown item", err)
+        ev = EVID_OK.replace("outside_pilot,0", "outside_pilot,1")
+        code, out, err = run(Set(self, evidence=ev))
+        self.assertIn("findings_reached_outside_pilot: greater than findings_reported", err)
+
+    def test_non_utf8_skill_md_is_exit_2(self):
+        root = tempfile.mkdtemp(prefix="sbroot_")
+        self.addCleanup(shutil.rmtree, root, True)
+        shutil.copytree(os.path.join(CAT_ROOT, "skills"), os.path.join(root, "skills"))
+        with open(os.path.join(root, "skills", "c1", "SKILL.md"), "wb") as fh:
+            fh.write(b"\xff\xfe")
+        st = Set(self)
+        a = st.argv()
+        a[a.index("--root") + 1] = root
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = sb.main(a)
+        self.assertEqual(code, 2)
+        self.assertIn("cannot be read as UTF-8", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

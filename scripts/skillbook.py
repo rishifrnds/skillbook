@@ -930,8 +930,11 @@ def load_overhead(path, root, tasks):
             raise MeasureError(path, n, "skill", "not a skill folder with SKILL.md under ROOT/skills/")
         nums = {c: int(want(path, n, c, r[c], INT_RE, "whole number without separators"))
                 for c in ("sessions_per_week", "uses_per_week", "mistrigger_body_tokens_per_week")}
-        with open(os.path.join(skills_dir, skill, "SKILL.md"), "rb") as fh:
-            fm, _ = split_frontmatter(fh.read().decode("utf-8"))
+        try:
+            with open(os.path.join(skills_dir, skill, "SKILL.md"), "rb") as fh:
+                fm, _ = split_frontmatter(fh.read(MAX_BYTES + 1).decode("utf-8"))
+        except (OSError, UnicodeDecodeError):
+            raise MeasureError(path, n, "skill", "its SKILL.md cannot be read as UTF-8")
         desc = (parse_strict(fm or "", FM_KEY_RE, comments=False)[0].get("description") or "").strip()
         rows[task] = dict(skill=skill, desc_tokens=math.ceil(len(desc) / 4), **nums)
     return rows

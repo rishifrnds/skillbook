@@ -23,3 +23,6 @@
 | R3-06 | 3 | low | Rerun accounting | Confirm | ACCEPTED (Confirm) |
 
 Process note: rounds 2 and 3 were run by one reviewer in a single pass (two separate sections) rather than two sequential reviews; recorded as a deviation from project_execution_prompt.md §14.
+
+## Independent audit (post-implementation)
+AUDIT PASS WITH FINDINGS; template verdict recomputed by hand = golden. Fixed: GO and NOT READY goldens; subprocess exit-code tests; tests for NO TOKEN CLAIM not counting, full file order, outside reach failing criterion 4, unknown item, outside > reported; non-UTF-8 SKILL.md now exit 2 (also fixes measure). Limits recorded: omitting week 4 keeps NOT READY; first run vs rerun not detectable (Confirm); only pulse.csv names are git-ignored; unanimity residual (Confirm).

@@ -195,6 +195,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) scripts/skillbook.py, tests/test_stopgo.py, tests/golden/stopgo_template.txt, templates/stopgo/, .gitignore, F21 spec/ledger
   next: independent audit, merge, push
 
+- [F21-002] 2026-12-14T19:00:00Z  status: done
+  what: F21 audit PASS WITH FINDINGS applied; tests/test_stopgo.py 19 OK with GO/NOT READY/NO-GO goldens and subprocess exits; non-UTF-8 SKILL.md exit 2 in measure and stopgo; full suite OK
+  artifacts: (this commit) scripts/skillbook.py, tests/test_stopgo.py, tests/golden/stopgo_*.txt, F21 ledger
+  next: merge + push; F19
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

@@ -1,0 +1,15 @@
+GO: all five criteria met.
+
+PASS Weekly use: 3 of 3 weeks met (weeks 2-4; needs 2)
+PASS Outside contributions: 3 merged pull requests from members who are not co-authors (needs 3)
+PASS Measured savings: 4 skills with token PASS and net POSITIVE (needs 4)
+PASS Findings contained: 0 reported, 0 contained within 2 working days, 0 reached outside the pilot
+PASS Sponsor: sponsor accepted: yes
+
+Pulse by week:
+  week 2: met
+  week 3: met
+  week 4: met
+
+skills counted: a-b, a1, ab, c1
+evidence as entered by the champion; not checked.
