@@ -265,6 +265,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) AGENTS.md, docs/MAINTAINING.md, docs/FEATURE_TRIAGE.md, MEMORY.md, tests/test_templates.py
   next: PR, merge
 
+- [DOC-003] 2026-12-15T00:05:00Z  status: done
+  what: CI tests (ubuntu) failed on PR #4: TestGuides read the branch pattern `docs/...` as a path (Windows resolves it to docs/, Linux does not); pattern rewritten as `docs/<short-name>`; protection blocked the merge as designed, no --admin used
+  artifacts: (this commit) AGENTS.md
+  next: re-run checks, merge PR #4
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

@@ -41,7 +41,7 @@ The test suite passes with one expected failure (`test_default_rule_has_two_dist
 
 ## How work is done
 1. **Do only the task in your brief.** If you have none, stop and ask; do not pick one yourself from `docs/FEATURE_TRIAGE.md` or MEMORY.md's Pending Steps.
-2. **Branch:** `feat/<ID>-<short-name>`, `fix/<ID>-...` or `docs/...` from the latest `main`.
+2. **Branch:** `feat/<ID>-<short-name>`, `fix/<ID>-<short-name>` or `docs/<short-name>` from the latest `main`.
 3. **Follow the lifecycle for its type** (ADR-005):
    - Code feature: spec in `.engineering/requirements/<ID>/spec.md`, three critique rounds, frozen acceptance tests, implementation, mutation check, independent review.
    - Document: short spec, content tests in `tests/test_templates.py`, one independent review.
