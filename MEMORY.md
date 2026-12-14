@@ -170,6 +170,11 @@ No archives yet — first phase in progress.
   artifacts: origin/main a06082b; dashboard F14 verified
   next: F10/F11 measurement tool (critique round 1 running)
 
+- [F10-001] 2026-12-14T16:10:00Z  status: done
+  what: F10/F11 measure: spec rev 3 after critique rounds 1-2 (18 findings: ties as non-wins, exactly 8 pairs, disjoint token columns, Fraction arithmetic, literal sign-test table, number/CSV grammar, sentinel error test); round 3 running
+  artifacts: (this commit) .engineering/requirements/F10/
+  next: round 3, freeze, implement
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
