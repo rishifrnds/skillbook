@@ -1,0 +1,17 @@
+NO-GO: failed Measured savings.
+
+PASS Weekly use: 2 of 3 weeks met (weeks 2-4; needs 2)
+PASS Outside contributions: 3 merged pull requests from members who are not co-authors (needs 3)
+FAIL Measured savings: 1 skills with token PASS and net POSITIVE (needs 4)
+PASS Findings contained: 1 reported, 1 contained within 2 working days, 0 reached outside the pilot
+PASS Sponsor: sponsor accepted: yes
+
+Pulse by week:
+  week 2: met
+  week 3: not met
+  week 4: met
+
+Rerun weeks 1-4 once with the fixes; a second miss means stop and share the results internally.
+
+skills counted: meeting-notes-to-actions
+evidence as entered by the champion; not checked.
