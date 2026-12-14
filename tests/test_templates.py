@@ -210,3 +210,38 @@ class TestPulseDoc(unittest.TestCase):
 
     def test_length(self):
         self.assertLessEqual(len(self.t.splitlines()), 80)
+
+
+class TestIncidents(unittest.TestCase):
+    def setUp(self):
+        self.tpl = read(".github", "ISSUE_TEMPLATE", "incident.md")
+        self.doc = read("docs", "INCIDENTS.md")
+
+    def test_template(self):
+        self.assertIn("labels: incident", self.tpl)
+        self.assertIn('title: "incident: "', self.tpl)
+        self.assertIn("Do NOT put sensitive content", self.tpl)
+        self.assertIn("security contact directly, the same day", self.tpl)
+        self.assertIn("Has it reached anyone outside the pilot?", self.tpl)
+
+    def test_playbook_7c_steps(self):
+        for phrase in ["Anyone may report", "never penalised", "Within 1 working day", "Within 2 working days",
+                       "same day", "Rotate any exposed credential", "purge the content from history, forks and caches",
+                       "record in the issue that the purge was done", "Post-incident note", "which control failed",
+                       "skills/<name>/", "registry/<name>.yaml", "python scripts/skillbook.py catalog"]:
+            self.assertIn(phrase, self.doc)
+
+    def test_cursor_steps(self):
+        for phrase in ["Cursor admin", "remove or block the skill in the team marketplace", "uninstall",
+                       "published straight from Cursor's UI", "CURSOR_QUESTIONS D4"]:
+            self.assertIn(phrase, self.doc)
+
+    def test_evidence_items_match_stopgo(self):
+        src = read("scripts", "skillbook.py")
+        items = re.search(r'EVIDENCE_INTS = \(([^)]*)\)', src).group(1)
+        for name in ("findings_reported", "findings_contained_2_days", "findings_reached_outside_pilot"):
+            self.assertIn('"%s"' % name, items)
+            self.assertIn("`%s`" % name, self.doc)
+
+    def test_length(self):
+        self.assertLessEqual(len(self.doc.splitlines()), 70)

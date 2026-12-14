@@ -210,6 +210,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) docs/PULSE.md, tests/test_templates.py, F19 spec
   next: merge + push; F20
 
+- [F20-001] 2026-12-14T20:00:00Z  status: done
+  what: incident issue template + docs/INCIDENTS.md (report, timeline, revoke incl. Cursor admin, data/secret purge, close-out, evidence counting); content tests incl. evidence names read from skillbook.py; review running
+  artifacts: (this commit) .github/ISSUE_TEMPLATE/incident.md, docs/INCIDENTS.md, tests/test_templates.py, F20 spec
+  next: review, merge, push
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 
