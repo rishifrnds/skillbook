@@ -250,6 +250,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) F14 spec evidence, docs/SIGNOFF_PACKAGE.md line corrected
   next: remaining items blocked on people (BLOCKERS.md)
 
+- [F15-001] 2026-12-14T23:00:00Z  status: done
+  what: branch protection on main applied with user OK: PR required, strict required checks gate + tests ubuntu/windows, enforce_admins true, no force push/delete; code-owner review deferred (single owner). API readback confirmed; direct push to main refused (see PR for this commit)
+  artifacts: (this commit) F15 spec, docs/SIGNOFF_PACKAGE.md, tests/test_templates.py
+  next: from now on every merge goes through a PR with green checks
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

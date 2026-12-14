@@ -336,7 +336,7 @@ class TestSignoffPackage(unittest.TestCase):
         self.assertNotIn("visible only to named members", self.t)
         self.assertNotIn("cannot weaken its own gate", self.t)
         self.assertNotIn("anonymous", self.t.lower())
-        for phrase in ["public on GitHub.com", "**not yet set** (F15)", "Known limits", "| Status |",
+        for phrase in ["public on GitHub.com", "Required code-owner review", "**not yet set**", "Known limits", "| Status |",
                        "Not in place; no waiver yet", "| Decision | Approver | Preconditions | Options |", "As of:**"]:
             self.assertIn(phrase, self.t)
         self.assertLessEqual(len(self.t.splitlines()), 120)
