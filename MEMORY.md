@@ -215,6 +215,11 @@ No archives yet — first phase in progress.
   artifacts: (this commit) .github/ISSUE_TEMPLATE/incident.md, docs/INCIDENTS.md, tests/test_templates.py, F20 spec
   next: review, merge, push
 
+- [F20-002] 2026-12-14T20:20:00Z  status: done
+  what: F20 review PASS WITH FINDINGS applied (public-repo private reporting, on-point owner, confirmed vs not a finding, contained definition, credential owner, dependent skills, template file+line only); template tests OK
+  artifacts: (this commit) docs/INCIDENTS.md, .github/ISSUE_TEMPLATE/incident.md, tests/test_templates.py, F20 spec
+  next: merge + push; F13
+
 ## In-Flight Step
 _(none — pick top of Pending to start)_
 

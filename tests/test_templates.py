@@ -221,14 +221,20 @@ class TestIncidents(unittest.TestCase):
         self.assertIn("labels: incident", self.tpl)
         self.assertIn('title: "incident: "', self.tpl)
         self.assertIn("Do NOT put sensitive content", self.tpl)
-        self.assertIn("security contact directly, the same day", self.tpl)
+        self.assertIn("security contact and a co-author directly, the same day", self.tpl)
+        self.assertIn("While this repo is public", self.tpl)
+        self.assertIn("name the file and line only", self.tpl)
         self.assertIn("Has it reached anyone outside the pilot?", self.tpl)
 
     def test_playbook_7c_steps(self):
         for phrase in ["Anyone may report", "never penalised", "Within 1 working day", "Within 2 working days",
-                       "same day", "Rotate any exposed credential", "purge the content from history, forks and caches",
+                       "same day", "rotates any exposed credential", "purge the content from history, forks and caches",
                        "record in the issue that the purge was done", "Post-incident note", "which control failed",
-                       "skills/<name>/", "registry/<name>.yaml", "python scripts/skillbook.py catalog"]:
+                       "skills/<name>/", "registry/<name>.yaml", "python scripts/skillbook.py catalog",
+                       "While this repo is public, do not open an issue", "`taking this`", "the security contact owns it",
+                       "`confirmed` or `not a finding`", "Only confirmed findings count", "start at the **first report**",
+                       "**Contained** = the skill is gone", "The credential's owner rotates", "Search `skills/` for the skill's name",
+                       "do not apply to Cursor installs (ADR-004)"]:
             self.assertIn(phrase, self.doc)
 
     def test_cursor_steps(self):

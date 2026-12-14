@@ -5,8 +5,9 @@ title: "incident: "
 labels: incident
 ---
 
-<!-- Do NOT put sensitive content (customer data, secrets, internal details) in the title or here.
-     For data or secrets, also contact the security contact directly, the same day. -->
+<!-- While this repo is public: do NOT use this form for a data, secret or unsafe-instruction finding.
+     Message the security contact and a co-author directly, the same day; open an issue only after containment.
+     Do NOT put sensitive content (customer data, secrets, internal details) in the title or here. -->
 
 **Skill name:**
 
@@ -16,4 +17,4 @@ labels: incident
 
 **Has it reached anyone outside the pilot?** [ ] yes  [ ] no  [ ] unsure
 
-**What happened** (describe without quoting sensitive content):
+**What happened** (name the file and line only; never paste output, prompts or screenshots):

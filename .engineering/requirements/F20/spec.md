@@ -8,3 +8,6 @@ Revision 1 (2026-12-14). Path: document lifecycle (ADR-005). Source: PLAYBOOK v0
 
 ## Acceptance
 tests/test_templates.py TestIncidents: template has `labels: incident` and the no-sensitive-detail warning; doc contains each §7c step, the three evidence item names exactly as `stopgo` reads them (parsed from scripts/skillbook.py), "never penalised", the Cursor admin steps; ≤ 70 lines. One independent review.
+
+## Review (independent, 2026-12-14): PASS WITH FINDINGS, all applied
+1. Public-repo rule: sensitive findings reported privately, issue only after containment (doc + template). 2. Dropped §7c items (revoked.txt, tags, install) stated as N/A for Cursor (ADR-004). 3. On-point owner rule. 4. "Contained" defined without unverifiable machine removal. 5. confirmed / not a finding; clock from first report. 6. Members told at confirmation; name only for data/secret. 7. Credential owner rotates; security contact confirms. 8. Dependent skills checked. 9. Template: file and line only.
