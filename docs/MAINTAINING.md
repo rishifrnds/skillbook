@@ -11,7 +11,7 @@ For the program lead, co-authors and the security contact. Agents follow `AGENTS
 | AI agents (Cursor and others) | Specs, code, tests, docs and seed skills, on branches, through pull requests | Nothing on this list: they propose, people decide |
 
 ## Where to look
-- **What is done and what is next:** `docs/FEATURE_TRIAGE.md`, then the latest entries in `MEMORY.md` and `STATUS.md`.
+- **What is done and what is next:** `docs/FEATURE_TRIAGE.md` (keep it current: agents are told not to pick tasks from it on their own), then the latest entries in `MEMORY.md` and `STATUS.md`.
 - **What is stuck on people:** `BLOCKERS.md` and the **Confirm** items in `docs/CURSOR_QUESTIONS.md`.
 - **The control room:** the dashboard page (link in `dashboard/README.md`). An agent may edit `dashboard/index.html`; the page owner republishes it.
 
@@ -25,7 +25,7 @@ Scope: <files or folders it may change>. Do not touch: <files>.
 Done means: <tests that must pass, command output to paste, docs to update>.
 Open a pull request against main; do not merge it. Mark anything about Synopsys or Cursor you cannot find in the repo as **Confirm**.
 ```
-Run agents one at a time, or give parallel agents features that touch different files.
+Run agents one at a time, or give parallel agents features that touch different files. Tell an agent to push its branch and open a pull request only if you want it to; agents never merge.
 
 ## Review an agent's pull request
 1. All three checks are green (`gate`, `tests (ubuntu-latest)`, `tests (windows-latest)`).
